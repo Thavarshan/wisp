@@ -30,10 +30,13 @@ pushes are not canceled while deployment may be in progress; obsolete
 pull-request runs can be canceled.
 
 The deploy uses pinned Vercel CLI `68.6.0`: `vercel pull` downloads production
-settings, `vercel build --prod` creates `.vercel/output` from the exact
-verified commit, and `vercel deploy --prebuilt --prod` deploys that output.
-The deployment URL comes from the CLI's JSON response and is passed as
-`PLAYWRIGHT_BASE_URL` to the post-deploy smoke suite. The prebuilt flow is
+settings, `vercel env run` applies Drizzle migrations using the linked
+production environment, `vercel build --prod` creates `.vercel/output` from
+the exact verified commit, and `vercel deploy --prebuilt --prod` deploys that
+output. Migrations run separately from the Vercel build so they receive the
+production database credentials without coupling schema changes to build
+execution. The deployment URL comes from the CLI's JSON response and is passed
+as `PLAYWRIGHT_BASE_URL` to the post-deploy smoke suite. The prebuilt flow is
 appropriate because Wisp uses its explicit runtime variables rather than
 Vercel system variables during its build. The app build uses `next build
 --webpack`: the default Turbopack output includes an inline bootstrap script
@@ -96,9 +99,9 @@ GitHub Settings before relying on this pipeline as a merge/deployment gate.
 
 Configure the Vercel project with the `apps/web` root directory, pnpm, and
 the production runtime variables documented in [deployment.md](deployment.md).
-The CLI uses the environment secrets above and the root `pnpm-lock.yaml`;
-Vercel's `apps/web/vercel.json` build command applies Drizzle migrations
-before the Next.js build.
+The CLI uses the environment secrets above and the root `pnpm-lock.yaml`. The
+production environment must include the same `DATABASE_URL` used by the
+application so the gated deployment job can apply migrations before building.
 
 Disable Vercel Git integration's automatic production deployments from
 `main`. Otherwise Vercel may deploy a commit before GitHub CI finishes,

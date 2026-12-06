@@ -17,9 +17,11 @@ API Route.
 4. Set `WISP_BASE_URL` to the canonical origin for each environment.
 5. Set `CRON_SECRET` to a high-entropy secret. Vercel sends it as a Bearer
    token when invoking `/api/cron/cleanup`.
-6. Deploy. The `buildCommand` in `apps/web/vercel.json` applies Drizzle
-   migrations before building the Next.js application. The same file schedules
-   cleanup once daily at 00:00 UTC, which is compatible with Vercel Hobby.
+6. Deploy through GitHub Actions. After the CI gate passes, the workflow
+   applies Drizzle migrations using the linked Vercel production environment,
+   then builds and deploys the Next.js application. The Vercel configuration
+   schedules cleanup once daily at 00:00 UTC, which is compatible with Vercel
+   Hobby.
 
 Do not use the example local encryption key in a deployed environment. Keep
 Production and Preview database URLs separate to prevent preview deployments
