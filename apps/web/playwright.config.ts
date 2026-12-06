@@ -12,7 +12,11 @@ export default defineConfig({
     command: 'pnpm --filter @wisp/web start',
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: !process.env.CI,
-    env: { CRON_SECRET: 'playwright-test-cron-secret', PORT: String(port) },
+    env: {
+      CRON_SECRET: 'playwright-test-cron-secret',
+      PORT: String(port),
+      WISP_BASE_URL: `http://127.0.0.1:${port}`,
+    },
     timeout: 120_000,
   },
 });
