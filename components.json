@@ -1,20 +1,21 @@
 {
-  "$schema": "https://shadcn-vue.com/schema.json",
-  "style": "default",
-  "typescript": true,
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "new-york",
+  "rsc": false,
+  "tsx": true,
   "tailwind": {
-    "config": "tailwind.config.js",
-    "css": "resources/css/app.css",
+    "config": "apps/web/tailwind.config.ts",
+    "css": "apps/web/src/styles/globals.css",
     "baseColor": "neutral",
     "cssVariables": true,
     "prefix": ""
   },
   "aliases": {
-    "components": "@/components",
-    "composables": "@/composables",
-    "utils": "@/lib/utils",
-    "ui": "@/components/ui",
-    "lib": "@/lib"
+    "components": "@wisp/ui/components",
+    "hooks": "@wisp/ui/hooks",
+    "utils": "@wisp/ui/lib/utils",
+    "ui": "@wisp/ui/components/ui",
+    "lib": "@wisp/ui/lib"
   },
   "iconLibrary": "lucide"
 }

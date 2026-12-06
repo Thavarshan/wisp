@@ -3,10 +3,11 @@
     "singleQuote": true,
     "singleAttributePerLine": false,
     "htmlWhitespaceSensitivity": "css",
-    "printWidth": 150,
-    "plugins": ["prettier-plugin-organize-imports", "prettier-plugin-tailwindcss"],
+    "printWidth": 100,
+    "plugins": ["prettier-plugin-tailwindcss"],
+    "tailwindConfig": "apps/web/tailwind.config.ts",
     "tailwindFunctions": ["clsx", "cn"],
-    "tabWidth": 4,
+    "tabWidth": 2,
     "overrides": [
         {
             "files": "**/*.yml",

@@ -1,58 +1,35 @@
 {
-    "private": true,
-    "type": "module",
-    "scripts": {
-        "build": "vite build",
-        "dev": "vite",
-        "format": "prettier --write resources/ tests/frontend/ playwright.config.ts",
-        "format:check": "prettier --check resources/ tests/frontend/ playwright.config.ts",
-        "lint": "eslint .",
-        "test:unit": "vitest run",
-        "test:e2e": "playwright test",
-        "test:e2e:csp": "E2E_APP_ENV=staging playwright test"
-    },
-    "devDependencies": {
-        "@eslint/js": "^9.19.0",
-        "@playwright/test": "^1.62.1",
-        "@types/node": "^22.13.5",
-        "@vue/eslint-config-typescript": "^14.3.0",
-        "@vue/test-utils": "^2.5.0",
-        "eslint": "^9.17.0",
-        "eslint-config-prettier": "^10.0.1",
-        "eslint-plugin-vue": "^9.32.0",
-        "jsdom": "^26.1.0",
-        "prettier": "^3.4.2",
-        "prettier-plugin-organize-imports": "^4.1.0",
-        "prettier-plugin-tailwindcss": "^0.6.9",
-        "typescript-eslint": "^8.23.0",
-        "vitest": "^3.2.7",
-        "vue-tsc": "^2.2.4"
-    },
-    "dependencies": {
-        "@inertiajs/vue3": "^2.0.0-beta.3",
-        "@vitejs/plugin-vue": "^5.2.1",
-        "@vueuse/core": "^12.8.2",
-        "autoprefixer": "^10.4.20",
-        "class-variance-authority": "^0.7.1",
-        "clsx": "^2.1.1",
-        "concurrently": "^9.0.1",
-        "laravel-vite-plugin": "^1.0",
-        "lucide-vue-next": "^0.468.0",
-        "reka-ui": "^2.0.2",
-        "tailwind-merge": "^2.6.0",
-        "tailwindcss": "^3.4.1",
-        "tailwindcss-animate": "^1.0.7",
-        "typescript": "^5.2.2",
-        "vite": "^6.2.0",
-        "vue": "^3.5.13",
-        "ziggy-js": "^2.4.2"
-    },
-    "overrides": {
-        "brace-expansion": "^2.1.4"
-    },
-    "optionalDependencies": {
-        "@rollup/rollup-linux-x64-gnu": "4.9.5",
-        "@tailwindcss/oxide-linux-x64-gnu": "^4.0.1",
-        "lightningcss-linux-x64-gnu": "^1.29.1"
-    }
+  "name": "wisp",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "turbo dev --filter=@wisp/web",
+    "build": "turbo build",
+    "lint": "turbo lint",
+    "typecheck": "turbo typecheck",
+    "test": "turbo test",
+    "test:e2e": "pnpm --filter @wisp/web test:e2e",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,js,mjs,json,jsonc,css}\" \"packages/**/*.{ts,tsx,js,json,css}\" package.json components.json README.md pnpm-workspace.yaml turbo.json .github/workflows/*.yml docs/architecture.md docs/deployment.md docs/security.md",
+    "format:check": "prettier --check \"apps/**/*.{ts,tsx,js,mjs,json,jsonc,css}\" \"packages/**/*.{ts,tsx,js,json,css}\" package.json components.json README.md pnpm-workspace.yaml turbo.json .github/workflows/*.yml docs/architecture.md docs/deployment.md docs/security.md",
+    "db:generate": "pnpm --filter @wisp/database db:generate",
+    "db:migrate:local": "pnpm --filter @wisp/web db:migrate:local",
+    "db:migrate:remote": "pnpm --filter @wisp/web db:migrate:remote",
+    "cf:preview": "pnpm --filter @wisp/web preview",
+    "cf:deploy:preview": "pnpm --filter @wisp/web deploy:preview",
+    "cf:deploy": "pnpm --filter @wisp/web deploy"
+  },
+  "devDependencies": {
+    "@wisp/config": "workspace:*",
+    "@eslint/js": "^10.0.1",
+    "prettier": "^3.6.2",
+    "prettier-plugin-tailwindcss": "^0.6.14",
+    "eslint": "^10.0.1",
+    "turbo": "^2.5.6",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
+  }
 }

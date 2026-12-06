@@ -1,121 +1,90 @@
 # Wisp
 
-Wisp is a small Laravel application for sharing encrypted, password-protected, one-time secrets through expiring links.
+Wisp turns a sensitive message into a private, expiring, one-time link. The
+message is encrypted before storage; the access key remains in the URL
+fragment and is never sent as part of the HTTP request URL.
 
-## How it works
+## Features
 
-- Secret content is encrypted at rest with Laravel's encrypted cast.
-- Optional passwords are stored with Laravel's hashed cast.
-- Each secret receives independent 256-bit access and revocation tokens. Only SHA-256 token hashes are stored.
-- Share URLs contain the public token hash in the path and the bearer access token in the URL fragment. The fragment is consumed in memory and removed from browser history before reveal, so it is never sent to the server or written to HTTP access logs.
-- The initial access page contains metadata only. A successful reveal verifies both the fragment token and optional password, decrypts the content, deletes the row in the same transaction, and then returns the plaintext with no-store headers.
-- The creator receives the share URL and revocation token once. They must save the revocation token before refreshing; Wisp intentionally does not persist it.
-- Expiration options are defined by App\Enums\ExpirationOption and are passed to Vue by Laravel.
+- One-time secret sharing, with optional password protection.
+- Expirations from five minutes to one week.
+- Early revocation with a one-time revocation token.
+- AES-256-GCM content encryption and SHA-256 token hashes.
+- Cloudflare D1 storage, Drizzle ORM, and atomic one-time consumption.
+- Responsive Pages Router UI and versioned Next.js API Routes.
 
-## Requirements
+## Stack
 
-- PHP 8.3+
-- Laravel 13
-- Composer 2
-- Node.js 22+ and npm
-- SQLite, MySQL, MariaDB, PostgreSQL, or another Laravel-supported database
+The repository is a pnpm/Turborepo workspace. `apps/web` is a Next.js
+Pages Router application deployed to Cloudflare Workers with
+`@opennextjs/cloudflare`. Shared packages provide UI (`@wisp/ui`), D1 schema,
+contracts, validation, and TypeScript configuration.
 
-## Local setup
+## Requirements and local setup
 
-~~~bash
-cp .env.example .env
-composer install
-php artisan key:generate
-touch database/database.sqlite
-php artisan migrate
-npm ci
-npm run build
-npm run test:unit
-npm run test:e2e
-~~~
+- Node.js 20.9 or newer (Node 22 recommended).
+- pnpm 9.15.0.
+- Wrangler authentication and a D1 database for production deployment.
 
-For development, run composer run dev or start the Laravel and Vite servers separately.
+```sh
+pnpm install
+cp apps/web/.dev.vars.example apps/web/.dev.vars
+```
 
-## Laravel Cloud
+Replace the example `WISP_ENCRYPTION_KEY_V1` with a 32-byte base64 key:
 
-Wisp is ready for Laravel Cloud with PHP 8.3 or newer and Node.js 22. Configure
-the environment to use APP_ENV=production, APP_DEBUG=false, the existing
-APP_KEY, the production APP_URL, SESSION_SECURE_COOKIE=true, and the trusted
-proxy addresses or CIDRs in TRUSTED_PROXIES.
+```sh
+openssl rand -base64 32
+```
 
-Use these Cloud commands:
+Then apply local migrations and start Next:
 
-~~~text
-Build: composer install --no-interaction --no-progress --prefer-dist && npm ci && npm run build
-Migrate: php artisan migrate --force
-Health check: /up
-Scheduler: php artisan schedule:run
-~~~
+```sh
+pnpm db:migrate:local
+pnpm dev
+```
 
-Enable the Laravel Cloud scheduler to run every minute. Laravel Cloud manages
-the web process and scheduler from the application settings; this repository
-does not change Cloud organization or application identifiers.
+The local application is served at `http://localhost:3000`.
 
-## Configuration
+## Commands
 
-Production must use APP_ENV=production, APP_DEBUG=false, a strong APP_KEY, HTTPS, and a production cache/session store. Set APP_URL to the one canonical HTTPS hostname, SESSION_SECURE_COOKIE=true, and configure TRUSTED_PROXIES with only the proxy addresses or CIDRs that terminate TLS for the application. Laravel rejects requests for other hosts. HSTS is emitted only for secure requests.
+```sh
+pnpm dev
+pnpm build
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm test:e2e
+pnpm format
+```
 
-Do not put secrets, passwords, access tokens, or revocation tokens in logs, analytics, browser storage, or monitoring payloads. Configure the CDN, load balancer, web server, and application observability stack to omit request bodies and redact secret identifiers if they are retained. The access token is deliberately carried only in the share URL fragment; do not rewrite fragments into request paths or query strings.
+`pnpm test:e2e` launches the browser workflow against local D1. Playwright
+applies migrations before starting the development server. The Cloudflare
+Worker build can be verified with:
 
-Passwords are limited to 72 UTF-8 bytes because Wisp uses bcrypt. NUL characters are rejected. Content is stored in a large text column because encryption expands multibyte content.
+```sh
+pnpm --filter @wisp/web build:worker
+pnpm cf:preview
+pnpm cf:deploy:preview
+```
 
-Production responses use a per-response CSP nonce for inline bootstrap and tooling scripts. Keep `script-src` restricted to `'self'` plus the generated nonce, keep style elements restricted to `'self'`, and retain only `style-src-attr 'unsafe-inline'` for Reka's runtime positioning.
+## Cloudflare deployment
 
-## Testing and quality checks
+Create a D1 database named `wisp-db`, set its actual database ID in
+`apps/web/wrangler.jsonc`, configure the production `WISP_BASE_URL`, and add
+the Worker secret `WISP_ENCRYPTION_KEY_V1`. Apply schema updates with
+`pnpm db:migrate:remote` and deploy with `pnpm cf:deploy`.
 
-~~~bash
-composer validate --strict
-composer audit
-php artisan test --compact
-vendor/bin/pint --test
-npm run format:check
-npm run lint
-npm run test:unit
-npm run build
-npm run test:e2e
-~~~
+GitHub Actions deployment requires `CLOUDFLARE_API_TOKEN`,
+`CLOUDFLARE_ACCOUNT_ID`, and `WISP_ENCRYPTION_KEY_V1` secrets plus a
+`WISP_PRODUCTION_URL` repository variable. See
+[docs/deployment.md](docs/deployment.md) for initial setup and rollback
+considerations.
 
-The Laravel 13 compatibility matrix runs PHPUnit on PHP 8.3, 8.4, and 8.5.
-The Composer lockfile resolves the framework's Symfony dependencies against
-PHP 8.3 so the same lockfile remains installable across all three runtimes.
+Cloudflare free-tier limits apply; usage is not unlimited. Domain registration
+and renewal are separate costs.
 
-Application-specific middleware, model metadata, and query scopes use Laravel
-13's first-party PHP attributes where they improve locality and correctness;
-global middleware and dependency injection remain convention-based.
+## Security
 
-Wisp does not use Laravel Nightwatch for end-to-end testing. Nightwatch is a monitoring product, not a browser test runner, and it is not installed in this project.
-
-The browser suite runs only against a local Laravel server and an isolated
-`storage/wisp-e2e.sqlite` database. It never targets the production URL.
-
-## Deployment and migration warning
-
-The secret-table modernization migration removes the legacy predictable uid and unused name columns. The secure secret storage migration deliberately deletes all existing secrets because their bearer-token URLs cannot be made safe retroactively. Existing share links therefore stop working at deployment.
-
-Before production deployment, take a database backup, announce link invalidation, test the migrations against a copy, schedule a maintenance window, and verify the application key, canonical URL, trusted hosts, and proxy settings. Both secret migrations are intentionally irreversible; restore the backup if rollback is required. Do not run destructive migration commands against production without that procedure.
-
-The scheduler prunes expired secrets hourly with overlap and multi-server protection:
-
-~~~bash
-php artisan schedule:work
-~~~
-
-Laravel Cloud must run the Laravel scheduler for this pruning task. Configure a
-Cloud scheduler or cron entry to invoke `php artisan schedule:run` every minute;
-no Cloud resources or application identifiers are managed by this repository.
-
-See docs/laravel-13-upgrade.md for the upgrade decisions, compatibility audit,
-deployment checklist, and rollback procedure.
-
-## CI
-
-GitHub Actions runs dependency installation from the lockfiles, PHP formatting checks, PHPUnit, frontend formatting/lint/type/unit/build checks, and a separate local-only Playwright job on every branch and pull request. CI never rewrites source files and has read-only repository permissions. A final deployment gate runs only after all checks pass on pushes to `main`; configure the `LARAVEL_CLOUD_DEPLOY_HOOK` GitHub Actions secret with the Laravel Cloud deploy-hook URL. Configure main branch protection in GitHub separately to require the CI checks and pull requests; repository settings are intentionally not changed by this codebase update.
-
-## License
-
-Wisp is released under the MIT License.
+See [docs/security.md](docs/security.md) for token, encryption, password,
+browser handling, request limits, and key management details.
