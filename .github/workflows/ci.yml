@@ -175,10 +175,8 @@ jobs:
       - name: Apply production database migrations
         if: steps.idempotency.outputs.deploy_required == 'true'
         env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: pnpm --silent dlx vercel@68.6.0 env run --environment=production --scope "$VERCEL_ORG_ID" -- pnpm --filter @wisp/database db:migrate
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: pnpm --filter @wisp/database db:migrate
 
       - name: Build Vercel production output
         if: steps.idempotency.outputs.deploy_required == 'true'

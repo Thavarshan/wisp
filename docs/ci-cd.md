@@ -68,11 +68,12 @@ or blind redeploy.
 Create a GitHub Actions environment named **`production`** and put these
 environment secrets in it:
 
-| Secret              | Purpose                          |
-| ------------------- | -------------------------------- |
-| `VERCEL_TOKEN`      | Vercel CLI authentication token  |
-| `VERCEL_ORG_ID`     | Vercel organization/team ID      |
-| `VERCEL_PROJECT_ID` | Vercel project ID for `apps/web` |
+| Secret              | Purpose                                        |
+| ------------------- | ---------------------------------------------- |
+| `VERCEL_TOKEN`      | Vercel CLI authentication token                |
+| `VERCEL_ORG_ID`     | Vercel organization/team ID                    |
+| `VERCEL_PROJECT_ID` | Vercel project ID for `apps/web`               |
+| `DATABASE_URL`      | Production database URL for Drizzle migrations |
 
 The deploy job has `contents: read`, `deployments: write`, and
 `actions: write`. The last permission lets it store the non-secret
@@ -99,9 +100,11 @@ GitHub Settings before relying on this pipeline as a merge/deployment gate.
 
 Configure the Vercel project with the `apps/web` root directory, pnpm, and
 the production runtime variables documented in [deployment.md](deployment.md).
-The CLI uses the environment secrets above and the root `pnpm-lock.yaml`. The
-production environment must include the same `DATABASE_URL` used by the
-application so the gated deployment job can apply migrations before building.
+The CLI uses the environment secrets above and the root `pnpm-lock.yaml`. Set
+the `DATABASE_URL` GitHub Actions environment secret to the same production
+database URL used by the application so the gated deployment job can apply
+migrations before building. Keep it synchronized with the Vercel runtime
+variable.
 
 Disable Vercel Git integration's automatic production deployments from
 `main`. Otherwise Vercel may deploy a commit before GitHub CI finishes,
