@@ -30,13 +30,15 @@ pushes are not canceled while deployment may be in progress; obsolete
 pull-request runs can be canceled.
 
 The deploy uses pinned Vercel CLI `68.6.0`: `vercel pull` downloads production
-settings, `vercel env run` applies Drizzle migrations using the linked
-production environment, `vercel build --prod` creates `.vercel/output` from
-the exact verified commit, and `vercel deploy --prebuilt --prod` deploys that
-output. Migrations run separately from the Vercel build so they receive the
-production database credentials without coupling schema changes to build
-execution. The deployment URL comes from the CLI's JSON response and is passed
-as `PLAYWRIGHT_BASE_URL` to the post-deploy smoke suite. The prebuilt flow is
+settings, the GitHub production `DATABASE_URL` secret applies Drizzle
+migrations, `vercel build --prod` creates `.vercel/output` from the exact
+verified commit, and `vercel deploy --prebuilt --prod` deploys that output.
+Migrations run separately from the Vercel build so they receive production
+database credentials without coupling schema changes to build execution. The
+deployment URL comes from the CLI's JSON response and is passed as
+`PLAYWRIGHT_BASE_URL` to the post-deploy smoke suite. Each successful CI-gated
+push to `main` deploys; rerunning a workflow creates another deployment. The
+prebuilt flow is
 appropriate because Wisp uses its explicit runtime variables rather than
 Vercel system variables during its build. The app build uses `next build
 --webpack`: the default Turbopack output includes an inline bootstrap script
@@ -75,14 +77,8 @@ environment secrets in it:
 | `VERCEL_PROJECT_ID` | Vercel project ID for `apps/web`               |
 | `DATABASE_URL`      | Production database URL for Drizzle migrations |
 
-The deploy job has `contents: read`, `deployments: write`, and
-`actions: write`. The last permission lets it store the non-secret
-`WISP_LAST_PRODUCTION_DEPLOYMENT` environment variable as
-`<verified-commit-sha>|<deployment-url>` for idempotency. If a deployment
-attempt is interrupted after the production build, its `pending` record
-blocks a duplicate. Inspect Vercel before manually clearing that variable.
-When the same commit is triggered again after a completed deployment, the
-workflow reruns smoke tests against the recorded URL without deploying again.
+The deploy job has only `contents: read`; production access is limited to the
+environment secrets and the Vercel token.
 
 Protect `main` with a ruleset or branch-protection rule:
 
@@ -122,9 +118,6 @@ authority.
 3. If smoke tests fail, open the workflow summary for the deployment URL and
    download `production-smoke-diagnostics` for the HTML report and traces.
    The production deployment may already be live.
-4. If `WISP_LAST_PRODUCTION_DEPLOYMENT` ends in `|pending`, inspect the Vercel
-   deployment list for that commit before clearing the variable or attempting
-   another deployment.
 
 GitHub Actions and Vercel settings are external to this repository. This
 document describes required manual setup; it does not claim branch

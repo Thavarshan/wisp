@@ -103,13 +103,10 @@ jobs:
       group: wisp-production
       cancel-in-progress: false
     permissions:
-      actions: write
       contents: read
-      deployments: write
     env:
       CI_GATE_RESULT: ${{ needs.ci-gate.result }}
       CI_SHA: ${{ github.sha }}
-      LAST_PRODUCTION_DEPLOYMENT: ${{ vars.WISP_LAST_PRODUCTION_DEPLOYMENT }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -146,26 +143,7 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
 
-      - name: Prevent a duplicate deployment for this commit
-        id: idempotency
-        run: |
-          if [[ "$LAST_PRODUCTION_DEPLOYMENT" == "$CI_SHA|"* ]]; then
-            previous_url="${LAST_PRODUCTION_DEPLOYMENT#*|}"
-            if [[ "$previous_url" == "pending" || -z "$previous_url" ]]; then
-              echo "A production deployment attempt for this commit is already recorded without a completed URL."
-              echo "Inspect Vercel before manually clearing WISP_LAST_PRODUCTION_DEPLOYMENT."
-              exit 1
-            fi
-
-            echo "deploy_required=false" >> "$GITHUB_OUTPUT"
-            echo "deployment_url=$previous_url" >> "$GITHUB_OUTPUT"
-            echo "This commit already has a production deployment; smoke tests will verify it without redeploying."
-          else
-            echo "deploy_required=true" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Pull Vercel production settings
-        if: steps.idempotency.outputs.deploy_required == 'true'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -173,20 +151,17 @@ jobs:
         run: pnpm --silent dlx vercel@68.6.0 pull --yes --environment=production --scope "$VERCEL_ORG_ID"
 
       - name: Apply production database migrations
-        if: steps.idempotency.outputs.deploy_required == 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: pnpm --filter @wisp/database db:migrate
 
       - name: Build Vercel production output
-        if: steps.idempotency.outputs.deploy_required == 'true'
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: pnpm --silent dlx vercel@68.6.0 build --prod --scope "$VERCEL_ORG_ID"
 
       - name: Recheck main before production deployment
-        if: steps.idempotency.outputs.deploy_required == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -196,26 +171,8 @@ jobs:
             exit 1
           fi
 
-      - name: Record deployment attempt before uploading production
-        if: steps.idempotency.outputs.deploy_required == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          endpoint="repos/${GITHUB_REPOSITORY}/environments/production/variables"
-          variable_count="$(gh api "${endpoint}?per_page=100" --jq '[.variables[] | select(.name == "WISP_LAST_PRODUCTION_DEPLOYMENT")] | length')"
-
-          if [[ "$variable_count" == "0" ]]; then
-            gh api --method POST "$endpoint" \
-              -f name='WISP_LAST_PRODUCTION_DEPLOYMENT' \
-              -f value="${CI_SHA}|pending" >/dev/null
-          else
-            gh api --method PATCH "${endpoint}/WISP_LAST_PRODUCTION_DEPLOYMENT" \
-              -f value="${CI_SHA}|pending" >/dev/null
-          fi
-
       - name: Deploy prebuilt output to Vercel production
         id: deploy
-        if: steps.idempotency.outputs.deploy_required == 'true'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
@@ -226,30 +183,15 @@ jobs:
           echo "deployment_url=$deployment_url" >> "$GITHUB_OUTPUT"
           echo "Production deployment URL: $deployment_url" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Save production URL for idempotent smoke-test reruns
-        if: steps.idempotency.outputs.deploy_required == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment_url }}
-        run: |
-          if [[ -z "$DEPLOYMENT_URL" ]]; then
-            echo "Vercel deployment completed without returning a URL."
-            exit 1
-          fi
-
-          endpoint="repos/${GITHUB_REPOSITORY}/environments/production/variables"
-          gh api --method PATCH "${endpoint}/WISP_LAST_PRODUCTION_DEPLOYMENT" \
-            -f value="${CI_SHA}|${DEPLOYMENT_URL}" >/dev/null
-
       - name: Install Chromium for production smoke tests
-        if: steps.idempotency.outputs.deployment_url != '' || steps.deploy.outputs.deployment_url != ''
+        if: steps.deploy.outputs.deployment_url != ''
         run: pnpm --filter @wisp/web exec playwright install --with-deps chromium
 
       - name: Verify production deployment with Playwright
         id: smoke
-        if: steps.idempotency.outputs.deployment_url != '' || steps.deploy.outputs.deployment_url != ''
+        if: steps.deploy.outputs.deployment_url != ''
         env:
-          PLAYWRIGHT_BASE_URL: ${{ steps.idempotency.outputs.deployment_url || steps.deploy.outputs.deployment_url }}
+          PLAYWRIGHT_BASE_URL: ${{ steps.deploy.outputs.deployment_url }}
         run: pnpm test:smoke
 
       - name: Upload Playwright diagnostics
@@ -266,7 +208,7 @@ jobs:
       - name: Summarize deployment and smoke-test result
         if: always()
         env:
-          DEPLOYMENT_URL: ${{ steps.idempotency.outputs.deployment_url || steps.deploy.outputs.deployment_url }}
+          DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment_url }}
           SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
         run: |
           if [[ -z "$DEPLOYMENT_URL" ]]; then
