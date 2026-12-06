@@ -7,7 +7,7 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
   },
   webServer: {
-    command: 'pnpm --filter @wisp/database db:migrate && pnpm dev',
+    command: 'pnpm --filter @wisp/web start',
     url: 'http://127.0.0.1:3000',
     reuseExistingServer: !process.env.CI,
     env: { CRON_SECRET: 'playwright-test-cron-secret' },

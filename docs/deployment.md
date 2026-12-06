@@ -32,8 +32,9 @@ pnpm install
 cp apps/web/.env.example apps/web/.env.local
 ```
 
-Set `DATABASE_URL` to a local PostgreSQL database and replace the example
-encryption key and cron secret. Apply the schema and start Next:
+Set `DATABASE_URL` to a local PostgreSQL database, then generate values for
+`WISP_ENCRYPTION_KEY_V1` and `CRON_SECRET` using the commands in
+`apps/web/.env.example`. Apply the schema and start Next:
 
 ```sh
 pnpm db:migrate
@@ -46,12 +47,7 @@ configured by `DATABASE_URL`; CI provisions a disposable PostgreSQL service.
 
 ## CI and deployment behavior
 
-GitHub Actions runs formatting, lint, type checks, unit tests, the production
-Next.js build, and the browser lifecycle suite. Connect the repository to
-Vercel's Git integration to create Preview deployments for branches and
-Production deployments from the configured production branch. Configure all
-Vercel environment variables before the first deployment.
-
-The current deployment configuration is a template: it does not include
-Neon credentials, Vercel project linkage, production URLs, or encryption
-secrets. No successful production deployment is implied.
+The GitHub Actions pipeline runs the required checks before it deploys a
+production build to Vercel. Configure the GitHub secrets and production
+environment described in [CI/CD](ci-cd.md). Disable Vercel's automatic
+production deployment from Git so an unverified commit cannot deploy early.

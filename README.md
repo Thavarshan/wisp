@@ -70,7 +70,8 @@ environments. Vercel's build runs Drizzle migrations before building Next.js;
 Vercel Hobby.
 
 See [docs/deployment.md](docs/deployment.md) for environment setup and
-production rollout guidance. No production deployment is implied.
+see [docs/ci-cd.md](docs/ci-cd.md) for the required CI gate and controlled
+production deployment pipeline.
 
 ## Security
 
