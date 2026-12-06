@@ -66,7 +66,8 @@ Import the repository into Vercel and set the project root directory to
 provide its pooled `DATABASE_URL`. Set `WISP_BASE_URL`,
 `WISP_ENCRYPTION_KEY_V1`, and `CRON_SECRET` for Production and Preview
 environments. Vercel's build runs Drizzle migrations before building Next.js;
-`apps/web/vercel.json` schedules hourly cleanup.
+`apps/web/vercel.json` schedules cleanup once daily at 00:00 UTC to support
+Vercel Hobby.
 
 See [docs/deployment.md](docs/deployment.md) for environment setup and
 production rollout guidance. No production deployment is implied.
