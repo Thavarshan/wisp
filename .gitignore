@@ -5,6 +5,7 @@
 .wrangler
 **/.next
 **/.open-next
+*.tsbuildinfo
 **/dist
 **/coverage
 apps/web/.dev.vars
