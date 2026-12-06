@@ -24,7 +24,7 @@ export default function Home({ options }: InferGetServerSidePropsType<typeof get
   return (
     <SiteShell align="start">
       <Head>
-        <title>Share a secret · Wisp</title>
+        <title>Wisp | Share a secret</title>
         <meta
           name="description"
           content="Share a private link that can be opened once and disappears after it is revealed or expires."

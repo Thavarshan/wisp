@@ -24,6 +24,7 @@ test('prioritizes secret creation and renders the eight-option expiration grid',
 }) => {
   await page.goto('/');
 
+  await expect(page).toHaveTitle('Wisp | Share a secret');
   await expect(
     page.getByRole('heading', { name: 'Share it once. Let it disappear.' }),
   ).toBeVisible();
@@ -83,6 +84,7 @@ test('creates and reveals a one-time secret, then clears its plaintext', async (
   expect(new URL(url).hash).toMatch(/^#[0-9a-f]{64}$/);
 
   await page.goto(url);
+  await expect(page).toHaveTitle('Wisp | Reveal secret');
   await expect.poll(() => new URL(page.url()).hash).toBe('');
   await expect(page.getByText('The message is decrypted only for this request')).toBeVisible();
   await expect(page.getByText(/\d+m \d+s/)).toBeVisible();

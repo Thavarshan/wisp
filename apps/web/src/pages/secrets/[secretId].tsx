@@ -216,7 +216,7 @@ export default function SecretPage({
   return (
     <SiteShell>
       <Head>
-        <title>Reveal secret · Wisp</title>
+        <title>Wisp | Reveal secret</title>
         <meta name="robots" content="noindex, nofollow" />
       </Head>
       <section className="mx-auto w-full max-w-2xl">
