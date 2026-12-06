@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { sql } from 'drizzle-orm';
 
 import { getDatabase } from '@/server/db';
 import { sendError, setPrivateHeaders } from '@/server/http';
@@ -13,7 +14,7 @@ export default async function handler(request: NextApiRequest, response: NextApi
 
   try {
     const db = await getDatabase();
-    await db.run('SELECT 1');
+    await db.execute(sql`select 1`);
     response.status(200).json({ status: 'ok' });
   } catch (error) {
     sendError(response, error);

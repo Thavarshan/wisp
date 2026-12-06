@@ -16,11 +16,7 @@
     "format": "prettier --write \"apps/**/*.{ts,tsx,js,mjs,json,jsonc,css}\" \"packages/**/*.{ts,tsx,js,json,css}\" package.json components.json README.md pnpm-workspace.yaml turbo.json .github/workflows/*.yml docs/architecture.md docs/deployment.md docs/security.md",
     "format:check": "prettier --check \"apps/**/*.{ts,tsx,js,mjs,json,jsonc,css}\" \"packages/**/*.{ts,tsx,js,json,css}\" package.json components.json README.md pnpm-workspace.yaml turbo.json .github/workflows/*.yml docs/architecture.md docs/deployment.md docs/security.md",
     "db:generate": "pnpm --filter @wisp/database db:generate",
-    "db:migrate:local": "pnpm --filter @wisp/web db:migrate:local",
-    "db:migrate:remote": "pnpm --filter @wisp/web db:migrate:remote",
-    "cf:preview": "pnpm --filter @wisp/web preview",
-    "cf:deploy:preview": "pnpm --filter @wisp/web deploy:preview",
-    "cf:deploy": "pnpm --filter @wisp/web deploy"
+    "db:migrate": "pnpm --filter @wisp/database db:migrate"
   },
   "devDependencies": {
     "@wisp/config": "workspace:*",

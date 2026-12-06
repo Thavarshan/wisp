@@ -9,7 +9,7 @@ permissions:
 
 jobs:
   quality:
-    name: Quality and unit tests
+    name: Quality, unit tests, and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,11 +25,29 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
-      - run: pnpm --filter @wisp/web build:worker
+      - run: pnpm build
 
   browser:
     name: Browser secret lifecycle
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: wisp_test
+          POSTGRES_USER: wisp
+          POSTGRES_PASSWORD: wisp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wisp -d wisp_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://wisp:wisp@localhost:5432/wisp_test
+      WISP_BASE_URL: http://localhost:3000
+      WISP_ENCRYPTION_KEY_V1: BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -40,6 +58,5 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: mkdir -p apps/web && printf 'WISP_ENCRYPTION_KEY_V1=%s\n' 'BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=' > apps/web/.dev.vars
       - run: pnpm --filter @wisp/web exec playwright install --with-deps chromium
       - run: pnpm test:e2e

@@ -81,3 +81,13 @@ test('renders on narrow mobile screens without horizontal overflow', async ({ pa
     true,
   );
 });
+
+test('authorizes Vercel cron cleanup requests', async ({ page }) => {
+  const denied = await page.request.get('/api/cron/cleanup');
+  expect(denied.status()).toBe(401);
+
+  const authorized = await page.request.get('/api/cron/cleanup', {
+    headers: { Authorization: 'Bearer playwright-test-cron-secret' },
+  });
+  expect(authorized.status()).toBe(200);
+});

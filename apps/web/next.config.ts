@@ -1,4 +1,3 @@
-import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
@@ -6,7 +5,5 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   allowedDevOrigins: ['127.0.0.1'],
 };
-
-initOpenNextCloudflareForDev();
 
 export default nextConfig;

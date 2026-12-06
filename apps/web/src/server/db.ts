@@ -1,27 +1,35 @@
-import { getCloudflareContext } from '@opennextjs/cloudflare';
-import { drizzle } from 'drizzle-orm/d1';
+import postgres from 'postgres';
+import { drizzle } from 'drizzle-orm/postgres-js';
 
 import * as schema from '@wisp/database/schema';
 
-export async function getDatabase() {
-  const { env } = await getCloudflareContext({ async: true });
+let client: ReturnType<typeof postgres> | undefined;
 
-  if (!env.DB) {
-    throw new Error('The Cloudflare D1 binding DB is not configured.');
+export function getDatabase() {
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) {
+    throw new Error('The DATABASE_URL environment variable is not configured.');
   }
 
-  return drizzle(env.DB, { schema });
+  client ??= postgres(databaseUrl, {
+    max: 1,
+    idle_timeout: 20,
+    connect_timeout: 10,
+    prepare: false,
+  });
+
+  return drizzle(client, { schema });
 }
 
-export async function getRuntimeEnv() {
-  const { env } = await getCloudflareContext({ async: true });
-
-  if (!env.WISP_ENCRYPTION_KEY_V1) {
-    throw new Error('The Worker secret WISP_ENCRYPTION_KEY_V1 is not configured.');
+export function getRuntimeEnv() {
+  const encryptionKey = process.env.WISP_ENCRYPTION_KEY_V1;
+  if (!encryptionKey) {
+    throw new Error('The WISP_ENCRYPTION_KEY_V1 environment variable is not configured.');
   }
-  if (!env.WISP_BASE_URL) {
-    throw new Error('The Worker variable WISP_BASE_URL is not configured.');
+  const baseUrl = process.env.WISP_BASE_URL;
+  if (!baseUrl) {
+    throw new Error('The WISP_BASE_URL environment variable is not configured.');
   }
 
-  return env;
+  return { WISP_ENCRYPTION_KEY_V1: encryptionKey, WISP_BASE_URL: baseUrl };
 }

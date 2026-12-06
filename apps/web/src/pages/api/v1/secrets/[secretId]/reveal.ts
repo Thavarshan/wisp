@@ -3,7 +3,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { revealSecretSchema } from '@wisp/validation';
 
 import { getDatabase, getRuntimeEnv } from '@/server/db';
-import { sendError, setPrivateHeaders } from '@/server/http';
+import { getClientAddress, sendError, setPrivateHeaders } from '@/server/http';
 import { enforceRateLimit } from '@/server/rate-limit';
 import { revealSecret } from '@/server/secrets';
 
@@ -35,12 +35,7 @@ export default async function handler(request: NextApiRequest, response: NextApi
   try {
     const { access_token: accessToken, password } = revealSecretSchema.parse(request.body);
     const db = await getDatabase();
-    await enforceRateLimit(
-      db,
-      `reveal:${secretId}`,
-      request.headers['cf-connecting-ip']?.toString() ?? request.socket.remoteAddress ?? 'unknown',
-      20,
-    );
+    await enforceRateLimit(db, `reveal:${secretId}`, getClientAddress(request), 20);
     const env = await getRuntimeEnv();
     const content = await revealSecret(db, secretId, accessToken, password, {
       v1: env.WISP_ENCRYPTION_KEY_V1,

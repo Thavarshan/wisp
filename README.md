@@ -10,37 +10,33 @@ fragment and is never sent as part of the HTTP request URL.
 - Expirations from five minutes to one week.
 - Early revocation with a one-time revocation token.
 - AES-256-GCM content encryption and SHA-256 token hashes.
-- Cloudflare D1 storage, Drizzle ORM, and atomic one-time consumption.
-- Responsive Pages Router UI and versioned Next.js API Routes.
+- Neon Postgres storage through Drizzle, with atomic one-time consumption.
+- Responsive Next.js Pages Router UI and versioned API Routes.
 
 ## Stack
 
-The repository is a pnpm/Turborepo workspace. `apps/web` is a Next.js
-Pages Router application deployed to Cloudflare Workers with
-`@opennextjs/cloudflare`. Shared packages provide UI (`@wisp/ui`), D1 schema,
-contracts, validation, and TypeScript configuration.
+This pnpm/Turborepo workspace contains the Next.js application in `apps/web`.
+Vercel deploys it as a Node.js application, with Neon Postgres for persistence
+and Vercel Cron for expired-record cleanup. Shared packages provide UI
+(`@wisp/ui`), the PostgreSQL schema, contracts, validation, and TypeScript
+configuration.
 
-## Requirements and local setup
+## Local setup
 
-- Node.js 20.9 or newer (Node 22 recommended).
-- pnpm 9.15.0.
-- Wrangler authentication and a D1 database for production deployment.
+Requirements: Node.js 20.9 or newer, pnpm 9.15.0, and a local PostgreSQL
+database.
 
 ```sh
 pnpm install
-cp apps/web/.dev.vars.example apps/web/.dev.vars
+cp apps/web/.env.example apps/web/.env.local
 ```
 
-Replace the example `WISP_ENCRYPTION_KEY_V1` with a 32-byte base64 key:
+Edit `DATABASE_URL` for your local PostgreSQL user/database. Generate a
+32-byte base64 encryption key with `openssl rand -base64 32` and set
+`WISP_ENCRYPTION_KEY_V1` in `.env.local`. Then run:
 
 ```sh
-openssl rand -base64 32
-```
-
-Then apply local migrations and start Next:
-
-```sh
-pnpm db:migrate:local
+pnpm db:migrate
 pnpm dev
 ```
 
@@ -55,34 +51,25 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm test:e2e
+pnpm db:generate
+pnpm db:migrate
 pnpm format
 ```
 
-`pnpm test:e2e` launches the browser workflow against local D1. Playwright
-applies migrations before starting the development server. The Cloudflare
-Worker build can be verified with:
+Browser tests use the configured PostgreSQL database. The GitHub Actions
+workflow provisions a temporary PostgreSQL service for the lifecycle tests.
 
-```sh
-pnpm --filter @wisp/web build:worker
-pnpm cf:preview
-pnpm cf:deploy:preview
-```
+## Deploying on Vercel
 
-## Cloudflare deployment
+Import the repository into Vercel and set the project root directory to
+`apps/web`. Connect a Neon Postgres database from the Vercel Marketplace and
+provide its pooled `DATABASE_URL`. Set `WISP_BASE_URL`,
+`WISP_ENCRYPTION_KEY_V1`, and `CRON_SECRET` for Production and Preview
+environments. Vercel's build runs Drizzle migrations before building Next.js;
+`apps/web/vercel.json` schedules hourly cleanup.
 
-Create a D1 database named `wisp-db`, set its actual database ID in
-`apps/web/wrangler.jsonc`, configure the production `WISP_BASE_URL`, and add
-the Worker secret `WISP_ENCRYPTION_KEY_V1`. Apply schema updates with
-`pnpm db:migrate:remote` and deploy with `pnpm cf:deploy`.
-
-GitHub Actions deployment requires `CLOUDFLARE_API_TOKEN`,
-`CLOUDFLARE_ACCOUNT_ID`, and `WISP_ENCRYPTION_KEY_V1` secrets plus a
-`WISP_PRODUCTION_URL` repository variable. See
-[docs/deployment.md](docs/deployment.md) for initial setup and rollback
-considerations.
-
-Cloudflare free-tier limits apply; usage is not unlimited. Domain registration
-and renewal are separate costs.
+See [docs/deployment.md](docs/deployment.md) for environment setup and
+production rollout guidance. No production deployment is implied.
 
 ## Security
 

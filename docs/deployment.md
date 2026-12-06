@@ -1,70 +1,57 @@
-# Cloudflare deployment
+# Vercel deployment
 
-Wisp uses `@opennextjs/cloudflare` with the Next.js Pages Router, Wrangler, and
-D1. OpenNext documents Pages Router support and runtime bindings; vinext was
-evaluated but is currently under active development and describes itself as
-not a drop-in replacement for every production workload.
+Wisp runs as a standard Next.js Pages Router application on Vercel. Neon
+Postgres provides persistence, and Vercel Cron invokes the scheduled cleanup
+API Route.
 
 ## Initial setup
 
-1. Create a Cloudflare D1 database named `wisp-db`.
-2. Replace the placeholder `database_id` in
-   `apps/web/wrangler.jsonc` with the created database ID.
-   Configure separate database IDs and canonical origins for the `preview`
-   and `production` environments.
-3. Configure `WISP_BASE_URL` for the canonical production origin.
-4. Generate a 32-byte key with `openssl rand -base64 32` and set it as Worker
-   secret `WISP_ENCRYPTION_KEY_V1` in both preview and production environments.
-   Keep it outside source control.
-5. Apply migrations with `pnpm db:migrate:remote`; for preview use
-   `pnpm --filter @wisp/web db:migrate:preview`.
+1. Import the GitHub repository into Vercel and set the project root directory
+   to `apps/web`. Use the Next.js framework preset and pnpm.
+2. Connect a Neon Postgres database through the Vercel Marketplace. Set
+   `DATABASE_URL` to the pooled connection string in Production, Preview, and
+   Development as appropriate. Use a separate Neon branch for previews.
+3. Generate an encryption key with `openssl rand -base64 32`. Set
+   `WISP_ENCRYPTION_KEY_V1` in Vercel's environment settings and keep the same
+   key for every deployment that serves records encrypted with it.
+4. Set `WISP_BASE_URL` to the canonical origin for each environment.
+5. Set `CRON_SECRET` to a high-entropy secret. Vercel sends it as a Bearer
+   token when invoking `/api/cron/cleanup`.
+6. Deploy. The `buildCommand` in `apps/web/vercel.json` applies Drizzle
+   migrations before building the Next.js application. The hourly schedule
+   is defined in the same file.
 
-The Worker runs an hourly scheduled cleanup for expired secrets and old
-rate-limit buckets. Expiration is still checked synchronously on every secret
-operation, so cleanup timing does not affect whether a secret can be revealed.
+Do not use the example local encryption key in a deployed environment. Keep
+Production and Preview database URLs separate to prevent preview deployments
+from mutating production data.
 
-The `database_id` and production origin in the committed Wrangler config are
-placeholders. No Cloudflare account or database credentials are included.
-
-## Local development
+## Local development and migrations
 
 ```sh
 pnpm install
-cp apps/web/.dev.vars.example apps/web/.dev.vars
+cp apps/web/.env.example apps/web/.env.local
 ```
 
-Replace the example encryption value with output from `openssl rand -base64
-32`, then run:
+Set `DATABASE_URL` to a local PostgreSQL database and replace the example
+encryption key and cron secret. Apply the schema and start Next:
 
 ```sh
-pnpm db:migrate:local
+pnpm db:migrate
 pnpm dev
 ```
 
-The application is at `http://localhost:3000`. To run browser tests, use
-`pnpm test:e2e`; Playwright applies local D1 migrations before starting Next.
+Generate a migration after changing the Drizzle schema with `pnpm db:generate`.
+Review the generated SQL before applying it. `pnpm test:e2e` uses the database
+configured by `DATABASE_URL`; CI provisions a disposable PostgreSQL service.
 
-## Build, preview, and deploy
+## CI and deployment behavior
 
-```sh
-pnpm build
-pnpm --filter @wisp/web build:worker
-pnpm cf:preview
-pnpm cf:deploy:preview
-pnpm cf:deploy
-```
+GitHub Actions runs formatting, lint, type checks, unit tests, the production
+Next.js build, and the browser lifecycle suite. Connect the repository to
+Vercel's Git integration to create Preview deployments for branches and
+Production deployments from the configured production branch. Configure all
+Vercel environment variables before the first deployment.
 
-Production deployment needs a configured D1 ID, Cloudflare account, API
-token, Worker encryption secret, and canonical base URL. GitHub Actions uses
-`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`,
-`WISP_ENCRYPTION_KEY_V1`, and the repository variable
-`WISP_PRODUCTION_URL`. The deployment workflow applies reviewed migrations
-before deployment and checks `/api/v1/health` afterward.
-
-Preview deployments use `pnpm cf:deploy:preview` after configuring the
-preview D1 database and Worker secret.
-
-Cloudflare free-tier limits apply to Worker CPU, requests, and D1 storage and
-queries. PBKDF2 work must be measured in the deployed runtime. Domain
-registration and renewal are separate costs. No successful production deploy
-is implied by a local build.
+The current deployment configuration is a template: it does not include
+Neon credentials, Vercel project linkage, production URLs, or encryption
+secrets. No successful production deployment is implied.

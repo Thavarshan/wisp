@@ -55,9 +55,13 @@ export function sendError(response: NextApiResponse<ApiError>, error: unknown): 
 }
 
 export function getClientAddress(request: NextApiRequest): string {
-  const edgeAddress = request.headers['cf-connecting-ip'];
-  if (typeof edgeAddress === 'string' && edgeAddress.length > 0) {
-    return edgeAddress;
+  const realAddress = request.headers['x-real-ip'];
+  if (typeof realAddress === 'string' && realAddress.length > 0) {
+    return realAddress;
+  }
+  const forwardedAddresses = request.headers['x-forwarded-for'];
+  if (typeof forwardedAddresses === 'string' && forwardedAddresses.length > 0) {
+    return forwardedAddresses.split(',')[0]?.trim() ?? 'unknown';
   }
   return request.socket.remoteAddress ?? 'unknown';
 }

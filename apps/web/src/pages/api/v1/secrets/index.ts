@@ -3,7 +3,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import { createSecretSchema } from '@wisp/validation';
 
 import { getDatabase, getRuntimeEnv } from '@/server/db';
-import { sendError, setPrivateHeaders } from '@/server/http';
+import { getClientAddress, sendError, setPrivateHeaders } from '@/server/http';
 import { enforceRateLimit } from '@/server/rate-limit';
 import { createSecret } from '@/server/secrets';
 
@@ -24,12 +24,7 @@ export default async function handler(request: NextApiRequest, response: NextApi
   try {
     const input = createSecretSchema.parse(request.body);
     const db = await getDatabase();
-    await enforceRateLimit(
-      db,
-      'create',
-      request.headers['cf-connecting-ip']?.toString() ?? request.socket.remoteAddress ?? 'unknown',
-      10,
-    );
+    await enforceRateLimit(db, 'create', getClientAddress(request), 10);
     const env = await getRuntimeEnv();
     const result = await createSecret(db, input, env.WISP_ENCRYPTION_KEY_V1, env.WISP_BASE_URL);
     response.status(201).json(result);

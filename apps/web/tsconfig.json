@@ -4,7 +4,7 @@
     "baseUrl": ".",
     "noEmit": true,
     "incremental": true,
-    "types": ["node", "vitest/globals", "@cloudflare/workers-types"],
+    "types": ["node", "vitest/globals"],
     "plugins": [{ "name": "next" }],
     "paths": {
       "@/*": ["./src/*"],
