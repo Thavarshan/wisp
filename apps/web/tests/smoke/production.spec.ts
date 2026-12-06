@@ -49,7 +49,9 @@ test('production UI, health endpoint, and one-time secret lifecycle work', async
 
   const homepage = await page.goto('/');
   expect(homepage?.status()).toBe(200);
-  await expect(page.getByRole('heading', { name: /Send a secret/i })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Share it once. Let it disappear.' }),
+  ).toBeVisible();
   await page.getByText('Revoke a secret before it is opened').click();
   await expect(page.getByLabel('Secret identifier')).toBeVisible();
   expect(loadedEssentialResourceTypes.has('script')).toBe(true);

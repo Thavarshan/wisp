@@ -1,29 +1,58 @@
-import { ShieldCheck, Waves } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
-export function SiteShell({ children }: { children: ReactNode }) {
+import { ThemeMenu } from './theme-menu';
+
+export function SiteShell({
+  children,
+  align = 'center',
+}: {
+  children: ReactNode;
+  align?: 'center' | 'start';
+}) {
   return (
-    <div className="min-h-screen">
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-6 sm:px-8">
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 rounded-lg text-lg font-bold tracking-tight text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
-        >
-          <span className="flex size-9 items-center justify-center rounded-xl bg-violet-600 text-white shadow-sm">
-            <Waves aria-hidden="true" size={19} strokeWidth={2.5} />
+    <div className="relative min-h-screen overflow-hidden bg-background text-foreground">
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden" aria-hidden="true">
+        <div className="absolute left-1/2 top-[-18rem] size-[36rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl dark:bg-primary/5" />
+        <div className="absolute bottom-[-20rem] right-[-10rem] size-[34rem] rounded-full bg-accent/70 blur-3xl dark:bg-accent/10" />
+      </div>
+
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
+        <div className="flex min-w-0 items-center gap-3">
+          <Link
+            href="/"
+            className="inline-flex shrink-0 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            aria-label="Wisp home"
+          >
+            <Image
+              src="/images/logo.svg"
+              alt="Wisp"
+              width={80}
+              height={38}
+              priority
+              className="h-7 w-auto dark:invert"
+            />
+          </Link>
+          <span className="hidden border-l border-border pl-3 text-xs text-muted-foreground sm:inline">
+            Private links that disappear
           </span>
-          wisp
-        </Link>
-        <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500 sm:text-sm">
-          <ShieldCheck aria-hidden="true" size={16} className="text-emerald-600" />
-          Encrypted. One-time. Private.
-        </span>
+        </div>
+
+        <ThemeMenu />
       </header>
-      <main className="mx-auto w-full max-w-6xl px-5 pb-16 sm:px-8">{children}</main>
-      <footer className="mx-auto flex max-w-6xl flex-col gap-2 border-t border-violet-100 px-5 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <span>Private messages that disappear after they are read.</span>
-        <span>Wisp never stores your secret in plain text.</span>
+
+      <main
+        className={`mx-auto flex min-h-[calc(100vh-9.5rem)] w-full max-w-6xl px-5 pb-12 sm:px-8 ${
+          align === 'start' ? 'items-start' : 'items-center'
+        }`}
+      >
+        {children}
+      </main>
+
+      <footer className="mx-auto flex w-full max-w-6xl flex-col gap-1 px-5 pb-7 text-center text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:text-left">
+        <span>Wisp keeps secrets private, temporary, and out of your history.</span>
+        <span className="font-mono tracking-wide">encrypted · one-time · expiring</span>
       </footer>
     </div>
   );
