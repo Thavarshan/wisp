@@ -107,6 +107,7 @@ jobs:
     env:
       CI_GATE_RESULT: ${{ needs.ci-gate.result }}
       CI_SHA: ${{ github.sha }}
+      PRODUCTION_URL: https://wisp.thavarshan.com
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -191,7 +192,7 @@ jobs:
         id: smoke
         if: steps.deploy.outputs.deployment_url != ''
         env:
-          PLAYWRIGHT_BASE_URL: ${{ steps.deploy.outputs.deployment_url }}
+          PLAYWRIGHT_BASE_URL: ${{ env.PRODUCTION_URL }}
         run: pnpm test:smoke
 
       - name: Upload Playwright diagnostics
@@ -209,14 +210,15 @@ jobs:
         if: always()
         env:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment_url }}
+          SMOKE_URL: ${{ env.PRODUCTION_URL }}
           SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
         run: |
           if [[ -z "$DEPLOYMENT_URL" ]]; then
             echo "Production deployment did not complete; see the failed step above." >> "$GITHUB_STEP_SUMMARY"
           elif [[ "$SMOKE_OUTCOME" == "success" ]]; then
-            echo "Production deployment and smoke tests succeeded: $DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
+            echo "Production deployment and smoke tests succeeded at $SMOKE_URL. Vercel deployment: $DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
           elif [[ "$SMOKE_OUTCOME" == "failure" ]]; then
-            echo "Production deployment completed at $DEPLOYMENT_URL, but production smoke tests failed. The deployment is live; inspect the Playwright diagnostics." >> "$GITHUB_STEP_SUMMARY"
+            echo "Production deployment completed at $DEPLOYMENT_URL, but smoke tests against $SMOKE_URL failed. The deployment is live; inspect the Playwright diagnostics." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "Production deployment exists at $DEPLOYMENT_URL; smoke-test outcome: ${SMOKE_OUTCOME:-not run}." >> "$GITHUB_STEP_SUMMARY"
+            echo "Production deployment exists at $DEPLOYMENT_URL; smoke tests against $SMOKE_URL outcome: ${SMOKE_OUTCOME:-not run}." >> "$GITHUB_STEP_SUMMARY"
           fi

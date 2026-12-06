@@ -35,10 +35,11 @@ migrations, `vercel build --prod` creates `.vercel/output` from the exact
 verified commit, and `vercel deploy --prebuilt --prod` deploys that output.
 Migrations run separately from the Vercel build so they receive production
 database credentials without coupling schema changes to build execution. The
-deployment URL comes from the CLI's JSON response and is passed as
-`PLAYWRIGHT_BASE_URL` to the post-deploy smoke suite. Each successful CI-gated
-push to `main` deploys; rerunning a workflow creates another deployment. The
-prebuilt flow is
+CLI's deployment URL is recorded for diagnostics. Smoke tests use the public
+canonical production origin, `https://wisp.thavarshan.com`, because
+Vercel-protected deployment-specific URLs require authentication. Each
+successful CI-gated push to `main` deploys; rerunning a workflow creates
+another deployment. The prebuilt flow is
 appropriate because Wisp uses its explicit runtime variables rather than
 Vercel system variables during its build. The app build uses `next build
 --webpack`: the default Turbopack output includes an inline bootstrap script
