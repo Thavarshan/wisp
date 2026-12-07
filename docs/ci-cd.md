@@ -6,13 +6,17 @@ from the monorepo root so pnpm can resolve workspace packages.
 
 ## Pipeline
 
-`.github/workflows/ci.yml` is the repository's only Actions workflow. It runs
-for pull requests targeting `main` and pushes to `main`. Its `quality` job
-runs formatting, lint, type, documentation, comment, line-length, complexity,
-duplication, architecture, and Knip checks. The `tests` job runs unit and
-PostgreSQL-backed integration tests. Separate `build` and `e2e` jobs build
-production output and exercise the browser lifecycle suite against `next
-start`. The e2e job provisions its own isolated PostgreSQL service.
+`.github/workflows/ci.yml` is the repository's only Actions workflow file. It
+runs for pull requests targeting `main` and pushes to `main`. Its `quality`
+job runs formatting, lint, type, documentation, comment, line-length,
+complexity, duplication, architecture, and Knip checks. The `tests` job runs
+unit and PostgreSQL-backed integration tests. Separate `build` and `e2e` jobs
+build production output and exercise the browser lifecycle suite against
+`next start`. The e2e job provisions its own isolated PostgreSQL service.
+
+Code scanning uses GitHub's managed CodeQL default setup for
+JavaScript/TypeScript. It is configured in repository settings and does not
+add a workflow file to the repository.
 
 The final `ci-gate` job depends on all four required jobs and runs even when a
 dependency fails or is skipped; it succeeds only when every result is
@@ -86,12 +90,14 @@ access is limited to the environment secrets and the Vercel token.
 
 Protect `main` with a ruleset or branch-protection rule:
 
-- Require pull requests and at least one approval where practical.
-- Require the `ci-gate` check from `CI`; require the branch to be up to date
-  if appropriate.
-- Block force pushes and branch deletion.
+- Require pull requests. This repository uses zero required approvals while it
+  has a single maintainer; add approvals when the maintainer group grows.
+- Require the `ci-gate` check from `CI`, keep branches up to date, and require
+  conversation resolution.
+- Require linear history, and block force pushes and branch deletion.
 - Restrict the `production` environment to `main`. Add required reviewers if
   the repository plan supports environment approvals.
+- Protect release tags from deletion and non-fast-forward updates.
 
 The workflow files cannot enable these repository settings. Confirm them in
 GitHub Settings before relying on this pipeline as a merge/deployment gate.

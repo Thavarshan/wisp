@@ -1,0 +1,71 @@
+name: Bug report
+description: Report a reproducible problem with Wisp.
+title: 'bug: '
+labels: ['bug', 'needs-triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug. Do not include access tokens,
+        revocation tokens, passwords, encryption keys, database URLs, or
+        real secret content. Use synthetic test data.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What is broken, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Provide the smallest sequence that shows the problem.
+      placeholder: |
+        1. Start the app with ...
+        2. Create a secret with ...
+        3. Open the link ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Wisp commit or version, Node.js, pnpm, browser, and OS.
+      placeholder: |
+        Wisp commit:
+        Node.js:
+        pnpm:
+        Browser:
+        OS:
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or screenshots
+      description: Remove secrets and personal data before posting.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and discussions.
+          required: true
+        - label: I removed secrets and personal data from this report.
+          required: true
+        - label: I can reproduce this on the latest `main`.
+          required: true

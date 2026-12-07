@@ -1,52 +1,109 @@
-# Wisp
+<!-- markdownlint-configure-file { "MD033": false, "MD041": false } -->
 
-Wisp turns a sensitive message into a private, expiring, one-time link. The
-message is encrypted before storage; the access key remains in the URL
-fragment and is never sent as part of the HTTP request URL.
+<p align="center">
+  <img src="docs/assets/wisp-wordmark.png" alt="Wisp" width="180">
+</p>
 
-## Features
+<p align="center">
+  Encrypted, one-time secret links that disappear after they are opened.
+</p>
 
-- One-time secret sharing, with optional password protection.
-- Expirations from five minutes to one week.
-- Early revocation with a one-time revocation token.
-- AES-256-GCM content encryption and SHA-256 token hashes.
-- Neon Postgres storage through Drizzle, with atomic one-time consumption.
-- Responsive Next.js Pages Router UI and versioned API Routes.
+<p align="center">
+  <a href="https://wisp.thavarshan.com/">Website</a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a> ·
+  <a href="SECURITY.md">Security</a>
+</p>
 
-## Stack
+Wisp is a small, self-hostable Next.js application for sharing sensitive
+information through protected links. Content is encrypted before storage, an
+access key stays in the URL fragment, and each link can be revealed only once.
 
-This pnpm/Turborepo workspace contains the Next.js application in `apps/web`.
-Vercel deploys it as a Node.js application, with Neon Postgres for persistence
-and Vercel Cron for expired-record cleanup. Shared packages provide UI
-(`@wisp/ui`), the PostgreSQL schema, contracts, validation, and TypeScript
-configuration.
+<p align="center">
+  <img
+    src="docs/assets/wisp-desktop.png"
+    alt="Creating a secret in Wisp"
+    width="430"
+  >
+  <img
+    src="docs/assets/wisp-mobile.png"
+    alt="Wisp on a mobile viewport"
+    width="230"
+  >
+</p>
 
-## Local setup
+## Highlights
 
-Requirements: Node.js 20.9 or newer, pnpm 9.15.0, and a local PostgreSQL
-database.
+- **One-time reveals.** A conditional delete consumes a secret at most once,
+  even when requests arrive concurrently.
+- **Expiring links.** Choose an expiration from five minutes to one week.
+- **Optional passwords.** Passwords use PBKDF2-HMAC-SHA-256 with a random salt.
+- **Encrypted storage.** Secret content uses AES-256-GCM with a unique nonce
+  and secret-bound authenticated data.
+- **Creator revocation.** A separate revocation token can delete a link early.
+- **Fragment-only access keys.** The access token is not sent in the request
+  URL; the server stores only its SHA-256 hash.
+- **Abuse limits.** PostgreSQL-backed buckets limit create, reveal, and revoke
+  requests.
+- **Verified delivery.** GitHub Actions runs quality, test, build, and browser
+  checks before the CLI-only production deployment.
+
+## How it works
+
+<p align="center">
+  <img
+    src="docs/assets/wisp-architecture.svg"
+    alt="Wisp architecture"
+    width="900"
+  >
+</p>
+
+The repository is a pnpm/Turborepo workspace:
+
+- `apps/web`: Next.js Pages Router UI and versioned API routes.
+- `packages/ui`: shared React primitives.
+- `packages/database`: Drizzle schema and migrations.
+- `packages/contracts`: shared API types.
+- `packages/validation`: shared Zod request schemas.
+- `packages/typescript-config`: shared TypeScript configuration.
+
+Create requests are validated, encrypted, and stored in PostgreSQL. The share
+link contains a 256-bit access token in the fragment. Reveal requests send that
+token in the request body; the server compares its hash and atomically deletes
+the row before decrypting the content. See
+[docs/architecture.md](docs/architecture.md) for the full design.
+
+## Quick start
+
+Requirements: Node.js 20.9 or newer, pnpm 9.15.0, and PostgreSQL.
 
 ```sh
+git clone https://github.com/Thavarshan/wisp.git
+cd wisp
 pnpm install
 cp apps/web/.env.example apps/web/.env.local
 ```
 
-Edit `DATABASE_URL` for your local PostgreSQL user/database. Generate a
-32-byte base64 encryption key with `openssl rand -base64 32` and set
-`WISP_ENCRYPTION_KEY_V1` in `.env.local`. Then run:
+Set these values in `apps/web/.env.local`:
+
+- `DATABASE_URL`: PostgreSQL connection string.
+- `WISP_BASE_URL`: canonical origin used to build share links.
+- `WISP_ENCRYPTION_KEY_V1`: 32-byte base64 key for AES-256-GCM.
+- `CRON_SECRET`: bearer token for the cleanup endpoint.
+
+Generate the secrets with `openssl rand -base64 32` and
+`openssl rand -hex 32`, then apply the schema and start the app:
 
 ```sh
 pnpm db:migrate
 pnpm dev
 ```
 
-The local application is served at `http://localhost:3000`.
+Open <http://localhost:3000>. The API documentation is in
+[docs/api.md](docs/api.md), and the complete development workflow is in
+[docs/development.md](docs/development.md).
 
 ## Engineering checks
-
-Install Git hooks with `pnpm hooks:install` (also run automatically by
-`pnpm install`). Pre-commit formats and lints staged files; pre-push runs the
-full local verification command.
 
 ```sh
 pnpm check
@@ -55,41 +112,61 @@ pnpm check:full
 
 `pnpm check` runs formatting, lint, type checks, documentation, architecture,
 unused-code, unit and PostgreSQL integration checks, and a production build.
-`pnpm check:full` also runs browser tests. PostgreSQL tests require
-`WISP_TEST_DATABASE_URL` to point to a dedicated local test database; they
-apply Drizzle migrations and clean up their own test records. Browser tests
-also require Playwright Chromium.
+`pnpm check:full` also runs the Playwright browser suite. Integration tests
+and browser tests need `WISP_TEST_DATABASE_URL` pointing to a dedicated test
+database; browser tests also need Playwright Chromium.
 
-Individual commands include `pnpm lint`, `pnpm lint:fix`, `pnpm format`,
-`pnpm format:check`, `pnpm typecheck`, `pnpm docs:check`,
-`pnpm comments:check`, `pnpm line-length:check`, `pnpm complexity:check`,
-`pnpm duplication:check`, `pnpm architecture:check`, `pnpm knip:check`,
-`pnpm test:unit`,
-`pnpm test:integration`, `pnpm test:e2e`, and `pnpm build`.
+The single GitHub Actions workflow is
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml). It runs quality,
+tests, build, and browser jobs, then requires all four through `ci-gate`.
+Deployment only starts for a `main` push after the gate succeeds.
 
-The single GitHub Actions workflow runs quality, unit/integration tests,
-production build, and browser-test jobs before deployment. See
-[docs/engineering-standards.md](docs/engineering-standards.md) for the full
-local workflow and
-[docs/ci-cd.md](docs/ci-cd.md) for deployment safeguards.
+## Deployment
 
-## Deploying on Vercel
-
-Import the repository into Vercel and set the project root directory to
-`apps/web`. Connect a Neon Postgres database from the Vercel Marketplace and
-provide its pooled `DATABASE_URL`. Set `WISP_BASE_URL`,
-`WISP_ENCRYPTION_KEY_V1`, and `CRON_SECRET` for Production and Preview
-environments. The gated GitHub Actions deployment applies production
-migrations before the Vercel build. `apps/web/vercel.json` schedules cleanup
-once daily at 00:00 UTC to support Vercel Hobby and disables automatic Git
-deployments, leaving the Vercel CLI deployment in GitHub Actions as the only
-production deploy path.
+Wisp is deployed on Vercel with a Neon PostgreSQL database. The Vercel project
+root is `apps/web`. Production deployments are made by the Vercel CLI from
+GitHub Actions, not by Git integration. `apps/web/vercel.json` disables Vercel
+Git deployments so an unverified commit cannot bypass `ci-gate`.
 
 See [docs/deployment.md](docs/deployment.md) for environment setup and
-see [docs/ci-cd.md](docs/ci-cd.md) for the required CI gate and controlled
-production deployment pipeline.
+[docs/ci-cd.md](docs/ci-cd.md) for the pipeline and required GitHub settings.
 
 ## Security
 
-See [docs/security.md](docs/security.md) for token, encryption, password,
-browser handling, request limits, and key management details.
+The short version:
+
+- Access and revocation tokens are random 256-bit values; only hashes are
+  stored.
+- Content is encrypted with AES-256-GCM and a key held outside PostgreSQL.
+- Passwords use PBKDF2-HMAC-SHA-256 with 600,000 iterations.
+- Responses and pages use no-store, CSP, and other defensive headers.
+- Rate limits reduce abuse but are not a replacement for platform controls.
+
+Read [docs/security.md](docs/security.md) for the threat model and handling
+details. Report vulnerabilities privately as described in
+[SECURITY.md](SECURITY.md); do not open a public issue for a security report.
+
+## Contributing
+
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup,
+branch naming, conventional commit examples, and the pull-request checklist.
+Use [GitHub Discussions](https://github.com/Thavarshan/wisp/discussions) for
+questions and [issues](https://github.com/Thavarshan/wisp/issues) for
+reproducible bugs and scoped proposals.
+
+## Support
+
+See [SUPPORT.md](SUPPORT.md) for the right channel for bugs, questions,
+feature ideas, and security reports.
+
+## Changelog and releases
+
+See [CHANGELOG.md](CHANGELOG.md) for notable changes and
+[docs/release-process.md](docs/release-process.md) for the release checklist.
+The existing `1.0.0` tag predates the current Next.js implementation.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+Copyright (c) 2025 Jerome Thayananthajothy.

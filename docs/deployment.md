@@ -38,7 +38,8 @@ cp apps/web/.env.example apps/web/.env.local
 
 Set `DATABASE_URL` to a local PostgreSQL database, then generate values for
 `WISP_ENCRYPTION_KEY_V1` and `CRON_SECRET` using the commands in
-`apps/web/.env.example`. Apply the schema and start Next:
+`apps/web/.env.example`. The complete local workflow is in
+[development.md](development.md). Apply the schema and start Next:
 
 ```sh
 pnpm db:migrate

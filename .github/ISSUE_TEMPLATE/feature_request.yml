@@ -1,0 +1,45 @@
+name: Feature request
+description: Propose a scoped improvement to Wisp.
+title: 'feat: '
+labels: ['enhancement', 'needs-triage']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe the problem before the solution. Large changes should be
+        discussed in GitHub Discussions before a pull request is opened.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What user or maintainer problem should this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior and scope you have in mind.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What workarounds or other designs did you consider?
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Links, mockups, or related issues. Do not include secrets.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues and discussions.
+          required: true
+        - label: This request does not disclose a security vulnerability.
+          required: true
+        - label: I am willing to discuss the scope before implementation.
+          required: false

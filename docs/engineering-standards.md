@@ -104,3 +104,11 @@ Resolve failures at the source. Do not ignore lint errors or reduce thresholds
 merely to make a check green. CI installs from the frozen pnpm lockfile and
 enforces all quality, test, build, and browser checks before its production
 gate.
+
+## Commits and releases
+
+Use Conventional Commits for commit and pull-request titles. Keep each pull
+request focused, include tests for behavior changes, and update the changelog
+for notable user-facing changes. See [CONTRIBUTING.md](../CONTRIBUTING.md) for
+the contributor workflow and [release-process.md](release-process.md) for
+versioning and tagging.

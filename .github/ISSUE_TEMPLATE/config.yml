@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and usage help
+    url: https://github.com/Thavarshan/wisp/discussions
+    about: Ask setup, deployment, or usage questions in Discussions.
+  - name: Security report
+    url: https://github.com/Thavarshan/wisp/security/advisories/new
+    about: Report vulnerabilities privately. Never open a public issue.

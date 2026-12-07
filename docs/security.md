@@ -1,5 +1,8 @@
 # Security
 
+Report suspected vulnerabilities privately. Do not open a public issue; use
+the process in [SECURITY.md](../SECURITY.md).
+
 - Each access and revocation token is 32 cryptographically random bytes
   encoded as lowercase hexadecimal. SHA-256 hashes, never raw tokens, are
   stored in PostgreSQL.

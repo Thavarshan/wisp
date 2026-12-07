@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Wisp architecture</title>
+  <desc id="desc">Browser, API routes, use cases, Drizzle, PostgreSQL, Vercel Cron, GitHub Actions, and Vercel CLI paths.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0f172a" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="760" rx="24" fill="#f8fafc"/>
+  <rect x="1" y="1" width="1198" height="758" rx="23" fill="none" stroke="#e2e8f0"/>
+
+  <text x="48" y="62" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="28" font-weight="700" fill="#0f172a">Wisp request and deployment paths</text>
+  <text x="48" y="88" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="14" fill="#64748b">One Next.js application, shared packages, PostgreSQL persistence, and a gated production deploy.</text>
+
+  <text x="48" y="136" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" letter-spacing="1.6" fill="#2563eb">SECRET LIFECYCLE</text>
+
+  <g filter="url(#shadow)">
+    <rect x="48" y="158" width="210" height="112" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="48" y="158" width="6" height="112" rx="3" fill="#2563eb"/>
+    <text x="72" y="190" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Browser</text>
+    <text x="72" y="216" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">Pages Router UI</text>
+    <text x="72" y="238" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">token stays in fragment</text>
+  </g>
+  <line x1="258" y1="214" x2="302" y2="214" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="310" y="158" width="210" height="112" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="310" y="158" width="6" height="112" rx="3" fill="#2563eb"/>
+    <text x="334" y="190" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#0f172a">API routes</text>
+    <text x="334" y="216" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">/api/v1 · Zod validation</text>
+    <text x="334" y="238" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">rate limits · no-store</text>
+  </g>
+  <line x1="520" y1="214" x2="564" y2="214" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="572" y="158" width="210" height="112" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="572" y="158" width="6" height="112" rx="3" fill="#2563eb"/>
+    <text x="596" y="190" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Use cases</text>
+    <text x="596" y="216" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">encrypt · hash · consume</text>
+    <text x="596" y="238" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">PBKDF2 password check</text>
+  </g>
+  <line x1="782" y1="214" x2="826" y2="214" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="834" y="158" width="146" height="112" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="834" y="158" width="6" height="112" rx="3" fill="#2563eb"/>
+    <text x="858" y="190" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Drizzle</text>
+    <text x="858" y="216" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">typed schema</text>
+    <text x="858" y="238" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">migrations</text>
+  </g>
+  <line x1="980" y1="214" x2="1024" y2="214" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="1032" y="158" width="120" height="112" rx="14" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="1056" y="190" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Postgres</text>
+    <text x="1056" y="216" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#1e40af">Neon</text>
+    <text x="1056" y="238" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#1e40af">pooled</text>
+  </g>
+
+  <text x="48" y="330" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" letter-spacing="1.6" fill="#2563eb">SCHEDULED CLEANUP</text>
+
+  <g filter="url(#shadow)">
+    <rect x="48" y="352" width="210" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="72" y="382" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Vercel Cron</text>
+    <text x="72" y="406" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">daily at 00:00 UTC</text>
+    <text x="72" y="426" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">Bearer CRON_SECRET</text>
+  </g>
+  <line x1="258" y1="400" x2="302" y2="400" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="310" y="352" width="210" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="334" y="382" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Cleanup endpoint</text>
+    <text x="334" y="406" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">/api/cron/cleanup</text>
+    <text x="334" y="426" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">timing-safe auth</text>
+  </g>
+  <line x1="520" y1="400" x2="564" y2="400" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="572" y="352" width="210" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="596" y="382" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Maintenance</text>
+    <text x="596" y="406" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">expired secrets</text>
+    <text x="596" y="426" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">stale rate-limit rows</text>
+  </g>
+  <line x1="782" y1="400" x2="826" y2="400" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="834" y="352" width="146" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="858" y="382" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Postgres</text>
+    <text x="858" y="406" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">delete rows</text>
+  </g>
+  <line x1="980" y1="400" x2="1024" y2="400" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="1032" y="352" width="120" height="96" rx="14" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="1056" y="382" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">Neon</text>
+    <text x="1056" y="406" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#1e40af">scheduled</text>
+    <text x="1056" y="426" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#1e40af">cleanup</text>
+  </g>
+
+  <text x="48" y="522" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="12" font-weight="700" letter-spacing="1.6" fill="#2563eb">PRODUCTION DELIVERY</text>
+
+  <g filter="url(#shadow)">
+    <rect x="48" y="544" width="210" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="72" y="574" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#0f172a">GitHub Actions</text>
+    <text x="72" y="598" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">quality · tests · build · e2e</text>
+    <text x="72" y="618" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">pull requests and main</text>
+  </g>
+  <line x1="258" y1="592" x2="302" y2="592" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="310" y="544" width="210" height="96" rx="14" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="334" y="574" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#1e3a8a">ci-gate</text>
+    <text x="334" y="598" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#1e40af">all mandatory jobs pass</text>
+    <text x="334" y="618" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#1e40af">main pushes only</text>
+  </g>
+  <line x1="520" y1="592" x2="564" y2="592" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="572" y="544" width="210" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="596" y="574" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Vercel CLI</text>
+    <text x="596" y="598" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">migrate · build · deploy</text>
+    <text x="596" y="618" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">pinned 68.6.0</text>
+  </g>
+  <line x1="782" y1="592" x2="826" y2="592" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="834" y="544" width="146" height="96" rx="14" fill="#ecfdf5" stroke="#86efac"/>
+    <text x="858" y="574" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#166534">Production</text>
+    <text x="858" y="598" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="11" fill="#166534">wisp.thavarshan.com</text>
+    <text x="858" y="618" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#166534">smoke verified</text>
+  </g>
+  <line x1="980" y1="592" x2="1024" y2="592" stroke="#2563eb" stroke-width="2.5" marker-end="url(#arrow-blue)"/>
+
+  <g filter="url(#shadow)">
+    <rect x="1032" y="544" width="120" height="96" rx="14" fill="#ffffff" stroke="#cbd5e1"/>
+    <text x="1056" y="574" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16" font-weight="700" fill="#0f172a">Vercel</text>
+    <text x="1056" y="598" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">Node runtime</text>
+    <text x="1056" y="618" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#475569">Cron · alias</text>
+  </g>
+
+  <g>
+    <rect x="834" y="668" width="318" height="46" rx="10" fill="#fff7ed" stroke="#fdba74" stroke-dasharray="5 4"/>
+    <text x="854" y="697" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#9a3412">Vercel Git auto-deploy: disabled</text>
+  </g>
+  <path d="M 906 668 L 906 640" stroke="#fdba74" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="48" y="697" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#64748b">The token remains in the URL fragment; the server receives only the token hash and encrypted content.</text>
+  <text x="48" y="720" font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13" fill="#64748b">Production deployments are CLI-only and only run after the CI gate succeeds.</text>
+</svg>

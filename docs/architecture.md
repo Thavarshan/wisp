@@ -1,5 +1,8 @@
 # Architecture
 
+See [the architecture diagram](assets/wisp-architecture.svg) for the request
+and deployment paths.
+
 Wisp is a pnpm/Turborepo workspace with a Vercel-deployed Next.js application
 in `apps/web`. `packages/ui` (`@wisp/ui`) owns generic shadcn/ui-style React
 primitives. `packages/database`, `packages/contracts`, `packages/validation`,
@@ -10,7 +13,8 @@ The app uses only the Next.js Pages Router:
 
 - `src/pages` contains the home and secret pages, `_app.tsx`, and
   `_document.tsx`.
-- `src/pages/api/v1` contains thin Next.js API Routes.
+- `src/pages/api/v1` contains thin Next.js API Routes documented in
+  [API](api.md).
 - `src/server` contains use cases, cryptography, PostgreSQL access, and HTTP
   error handling.
 - `src/pages/api/cron/cleanup.ts` is the authenticated Vercel Cron endpoint.
