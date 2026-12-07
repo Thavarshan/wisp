@@ -38,7 +38,10 @@ async function throwApiError(response: Response): Promise<never> {
     }
   }
 
-  throw new SecretApiError(`The request failed with status ${response.status}.`, response.status);
+  throw new SecretApiError(
+    `The request failed with status ${response.status}.`,
+    response.status,
+  );
 }
 
 export async function createSecret(input: CreateSecretInput) {
@@ -60,11 +63,14 @@ export async function revealSecret(
   secretId: string,
   input: { access_token: string; password: string | null },
 ) {
-  const response = await fetch(`/api/v1/secrets/${encodeURIComponent(secretId)}/reveal`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  });
+  const response = await fetch(
+    `/api/v1/secrets/${encodeURIComponent(secretId)}/reveal`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    },
+  );
 
   if (!response.ok) {
     return throwApiError(response);
@@ -75,11 +81,14 @@ export async function revealSecret(
 }
 
 export async function revokeSecret(secretId: string, revocationToken: string) {
-  const response = await fetch(`/api/v1/secrets/${encodeURIComponent(secretId)}`, {
-    method: 'DELETE',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ revocation_token: revocationToken }),
-  });
+  const response = await fetch(
+    `/api/v1/secrets/${encodeURIComponent(secretId)}`,
+    {
+      method: 'DELETE',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ revocation_token: revocationToken }),
+    },
+  );
 
   if (!response.ok) {
     return throwApiError(response);

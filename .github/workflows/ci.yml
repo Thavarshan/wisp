@@ -31,13 +31,86 @@ jobs:
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - run: pnpm format:check
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
+      - name: Check formatting
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm lint
+      - name: Check types
+        run: pnpm typecheck
+      - name: Check documentation and docblocks
+        run: pnpm docs:check
+      - name: Check comment quality
+        run: pnpm comments:check
+      - name: Check line length
+        run: pnpm line-length:check
+      - name: Check complexity
+        run: pnpm complexity:check
+      - name: Check duplication
+        run: pnpm duplication:check
+      - name: Check architecture
+        run: pnpm architecture:check
+      - name: Check unused code and dependencies
+        run: pnpm knip:check
 
-  build-and-e2e:
-    name: build-and-e2e
+  tests:
+    name: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: wisp_test
+          POSTGRES_USER: wisp
+          POSTGRES_PASSWORD: wisp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wisp -d wisp_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      WISP_TEST_DATABASE_URL: postgresql://wisp:wisp@localhost:5432/wisp_test
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Run unit tests
+        run: pnpm test:unit
+      - name: Run PostgreSQL integration tests
+        run: pnpm test:integration
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TURBO_TELEMETRY_DISABLED: '1'
+      WISP_ENCRYPTION_KEY_V1: BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - name: Build production application
+        run: pnpm build
+
+  e2e:
+    name: e2e
     runs-on: ubuntu-latest
     timeout-minutes: 30
     services:
@@ -55,9 +128,10 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     env:
-      DATABASE_URL: postgresql://wisp:wisp@localhost:5432/wisp_test
+      WISP_TEST_DATABASE_URL: postgresql://wisp:wisp@localhost:5432/wisp_test
       WISP_BASE_URL: http://127.0.0.1:3100
       WISP_ENCRYPTION_KEY_V1: BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=
+      CRON_SECRET: playwright-test-cron-secret
       TURBO_TELEMETRY_DISABLED: '1'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -70,31 +144,59 @@ jobs:
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @wisp/web exec playwright install --with-deps chromium
-      - name: Migrate test database, build production app, and run browser tests
+      - run: >-
+          pnpm --filter @wisp/web exec playwright install --with-deps chromium
+      - name: Build and run browser tests
         run: pnpm test:e2e
+      - name: Upload browser diagnostics
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: e2e-diagnostics
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+          if-no-files-found: ignore
+          retention-days: 7
 
   ci-gate:
     name: ci-gate
     if: always()
-    needs: [quality, build-and-e2e]
+    needs: [quality, tests, build, e2e]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Require every CI job to succeed
+      - name: Require every mandatory job to succeed
         env:
           QUALITY_RESULT: ${{ needs.quality.result }}
-          BUILD_AND_E2E_RESULT: ${{ needs.build-and-e2e.result }}
+          TESTS_RESULT: ${{ needs.tests.result }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          E2E_RESULT: ${{ needs.e2e.result }}
         run: |
-          if [[ "$QUALITY_RESULT" != "success" || "$BUILD_AND_E2E_RESULT" != "success" ]]; then
-            echo "CI failed: quality=$QUALITY_RESULT, build-and-e2e=$BUILD_AND_E2E_RESULT"
+          {
+            echo "## CI gate results"
+            printf -- '- quality: %s\n' "$QUALITY_RESULT"
+            printf -- '- tests: %s\n' "$TESTS_RESULT"
+            printf -- '- build: %s\n' "$BUILD_RESULT"
+            printf -- '- e2e: %s\n' "$E2E_RESULT"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$QUALITY_RESULT" != "success" \
+            || "$TESTS_RESULT" != "success" \
+            || "$BUILD_RESULT" != "success" \
+            || "$E2E_RESULT" != "success" ]]; then
+            printf 'CI failed: quality=%s tests=%s build=%s e2e=%s\n' \
+              "$QUALITY_RESULT" "$TESTS_RESULT" "$BUILD_RESULT" "$E2E_RESULT"
             exit 1
           fi
 
   deploy-production:
     name: deploy-production
     needs: [ci-gate]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.ci-gate.result == 'success'
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      needs.ci-gate.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
@@ -103,6 +205,7 @@ jobs:
       group: wisp-production
       cancel-in-progress: false
     permissions:
+      actions: read
       contents: read
     env:
       CI_GATE_RESULT: ${{ needs.ci-gate.result }}
@@ -118,19 +221,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" != "push" || "$GITHUB_REF" != "refs/heads/main" || "$CI_GATE_RESULT" != "success" ]]; then
-            echo "Refusing deployment: production requires a successful CI gate on a push to main."
+          if [[ "$GITHUB_EVENT_NAME" != "push" \
+            || "$GITHUB_REF" != "refs/heads/main" \
+            || "$CI_GATE_RESULT" != "success" ]]; then
+            echo "Refusing deployment: require a successful CI gate on main."
             exit 1
           fi
 
-          if [[ ! "$CI_SHA" =~ ^[0-9a-f]{40}$ ]] || [[ "$(git rev-parse HEAD)" != "$CI_SHA" ]]; then
-            echo "Refusing deployment: checkout does not match the CI-verified commit."
+          if [[ ! "$CI_SHA" =~ ^[0-9a-f]{40}$ ]] \
+            || [[ "$(git rev-parse HEAD)" != "$CI_SHA" ]]; then
+            echo "Refusing deployment: checkout differs from verified SHA."
             exit 1
           fi
 
-          main_sha="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq '.sha')"
+          main_sha="$(gh api \
+            "repos/${GITHUB_REPOSITORY}/commits/main" --jq '.sha')"
           if [[ "$main_sha" != "$CI_SHA" ]]; then
-            echo "Refusing stale deployment: main is now at $main_sha, while CI verified $CI_SHA."
+            echo "Refusing stale deployment: main is now at $main_sha."
             exit 1
           fi
 
@@ -144,58 +251,99 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
 
+      - name: Avoid duplicate deployment for this commit
+        id: idempotency
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prior_runs="$(gh run list --workflow ci.yml --branch main \
+            --commit "$CI_SHA" --json databaseId --jq '.[].databaseId')"
+
+          while IFS= read -r prior_run; do
+            [[ -z "$prior_run" || "$prior_run" == \
+              "$GITHUB_RUN_ID" ]] && continue
+            deployed="$(gh run view "$prior_run" --json jobs --jq \
+              '[.jobs[] | select(.name == "deploy-production") | .steps[] |
+                select(.name == "Deploy prebuilt output to Vercel production"
+                  and .conclusion == "success")] | length')"
+            if [[ "$deployed" != "0" ]]; then
+              echo "deploy_required=false" >> "$GITHUB_OUTPUT"
+              echo "Existing deployment found; rerunning smoke tests only."
+              exit 0
+            fi
+          done <<< "$prior_runs"
+
+          echo "deploy_required=true" >> "$GITHUB_OUTPUT"
+
       - name: Pull Vercel production settings
+        if: steps.idempotency.outputs.deploy_required == 'true'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: pnpm --silent dlx vercel@68.6.0 pull --yes --environment=production --scope "$VERCEL_ORG_ID"
+        run: >-
+          pnpm --silent dlx vercel@68.6.0 pull --yes --environment=production
+          --scope "$VERCEL_ORG_ID"
 
       - name: Apply production database migrations
+        if: steps.idempotency.outputs.deploy_required == 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: pnpm --filter @wisp/database db:migrate
 
       - name: Build Vercel production output
+        if: steps.idempotency.outputs.deploy_required == 'true'
         env:
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: pnpm --silent dlx vercel@68.6.0 build --prod --scope "$VERCEL_ORG_ID"
+        run: >-
+          pnpm --silent dlx vercel@68.6.0 build --prod
+          --scope "$VERCEL_ORG_ID"
 
       - name: Recheck main before production deployment
+        if: steps.idempotency.outputs.deploy_required == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          main_sha="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq '.sha')"
+          main_sha="$(gh api \
+            "repos/${GITHUB_REPOSITORY}/commits/main" --jq '.sha')"
           if [[ "$main_sha" != "$CI_SHA" ]]; then
-            echo "Refusing stale deployment: main advanced to $main_sha during the Vercel build."
+            echo "Refusing stale deployment: main advanced during Vercel build."
             exit 1
           fi
 
       - name: Deploy prebuilt output to Vercel production
         id: deploy
+        if: steps.idempotency.outputs.deploy_required == 'true'
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
         run: |
-          deployment_json="$(pnpm --silent dlx vercel@68.6.0 deploy --prebuilt --prod --yes --json --scope "$VERCEL_ORG_ID")"
-          deployment_url="$(node -e 'const deployment = JSON.parse(process.argv[1]); const value = deployment.url; if (typeof value !== "string") throw new Error("Vercel did not return a deployment URL"); const url = value.startsWith("http://") || value.startsWith("https://") ? value : "https://" + value; console.log(new URL(url).toString())' "$deployment_json")"
+          deployment_json="$(pnpm --silent dlx vercel@68.6.0 deploy \
+            --prebuilt --prod --yes --json --scope "$VERCEL_ORG_ID")"
+          deployment_url="$(node \
+            scripts/normalize-vercel-url.mjs "$deployment_json")"
           echo "deployment_url=$deployment_url" >> "$GITHUB_OUTPUT"
-          echo "Production deployment URL: $deployment_url" >> "$GITHUB_STEP_SUMMARY"
+          echo "Vercel deployment: $deployment_url" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Install Chromium for production smoke tests
-        if: steps.deploy.outputs.deployment_url != ''
-        run: pnpm --filter @wisp/web exec playwright install --with-deps chromium
+        if: >-
+          steps.idempotency.outputs.deploy_required == 'false' ||
+          steps.deploy.outputs.deployment_url != ''
+        run: >-
+          pnpm --filter @wisp/web exec playwright install --with-deps chromium
 
       - name: Verify production deployment with Playwright
         id: smoke
-        if: steps.deploy.outputs.deployment_url != ''
+        if: >-
+          steps.idempotency.outputs.deploy_required == 'false' ||
+          steps.deploy.outputs.deployment_url != ''
         env:
           PLAYWRIGHT_BASE_URL: ${{ env.PRODUCTION_URL }}
         run: pnpm test:smoke
 
-      - name: Upload Playwright diagnostics
+      - name: Upload production smoke diagnostics
         if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -210,15 +358,23 @@ jobs:
         if: always()
         env:
           DEPLOYMENT_URL: ${{ steps.deploy.outputs.deployment_url }}
-          SMOKE_URL: ${{ env.PRODUCTION_URL }}
+          DEPLOYMENT_REUSED: >-
+            ${{ steps.idempotency.outputs.deploy_required == 'false' }}
           SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
         run: |
-          if [[ -z "$DEPLOYMENT_URL" ]]; then
-            echo "Production deployment did not complete; see the failed step above." >> "$GITHUB_STEP_SUMMARY"
-          elif [[ "$SMOKE_OUTCOME" == "success" ]]; then
-            echo "Production deployment and smoke tests succeeded at $SMOKE_URL. Vercel deployment: $DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
-          elif [[ "$SMOKE_OUTCOME" == "failure" ]]; then
-            echo "Production deployment completed at $DEPLOYMENT_URL, but smoke tests against $SMOKE_URL failed. The deployment is live; inspect the Playwright diagnostics." >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$DEPLOYMENT_REUSED" == "true" \
+            && "$SMOKE_OUTCOME" == "success" ]]; then
+            printf 'Existing deployment passed smoke tests at %s.\n' \
+              "$PRODUCTION_URL" >> "$GITHUB_STEP_SUMMARY"
+          elif [[ -n "$DEPLOYMENT_URL" \
+            && "$SMOKE_OUTCOME" == "success" ]]; then
+            printf 'Deployment and smoke tests succeeded at %s. Vercel: %s\n' \
+              "$PRODUCTION_URL" "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"
+          elif [[ -n "$DEPLOYMENT_URL" ]]; then
+            printf 'Deployment is live at %s; smoke-test outcome: %s.\n' \
+              "$DEPLOYMENT_URL" "${SMOKE_OUTCOME:-not run}" \
+              >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "Production deployment exists at $DEPLOYMENT_URL; smoke tests against $SMOKE_URL outcome: ${SMOKE_OUTCOME:-not run}." >> "$GITHUB_STEP_SUMMARY"
+            echo "Production deployment failed; see the failed step above." \
+              >> "$GITHUB_STEP_SUMMARY"
           fi

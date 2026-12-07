@@ -15,7 +15,9 @@ export default class WispDocument extends Document<Props> {
     const nonceHeader = ctx.req?.headers['x-nonce'];
     const nonce = Array.isArray(nonceHeader) ? nonceHeader[0] : nonceHeader;
     const cookieHeader = ctx.req?.headers.cookie ?? '';
-    const appearanceMatch = cookieHeader.match(/(?:^|;\s*)appearance=(light|dark|system)(?:;|$)/);
+    const appearanceMatch = cookieHeader.match(
+      /(?:^|;\s*)appearance=(light|dark|system)(?:;|$)/,
+    );
     const appearance = appearanceMatch?.[1] ?? 'system';
     return { ...initialProps, nonce: nonce ?? '', appearance };
   }
@@ -36,8 +38,18 @@ export default class WispDocument extends Document<Props> {
           <meta name="theme-color" content="#f8f9fc" />
           <meta name="referrer" content="no-referrer" />
           <link rel="icon" href="/favicon.ico" sizes="any" />
-          <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-          <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+          <link
+            rel="icon"
+            type="image/png"
+            sizes="32x32"
+            href="/favicon-32x32.png"
+          />
+          <link
+            rel="icon"
+            type="image/png"
+            sizes="16x16"
+            href="/favicon-16x16.png"
+          />
           <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
           <link rel="manifest" href="/site.webmanifest" />
         </Head>

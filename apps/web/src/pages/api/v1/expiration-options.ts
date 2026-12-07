@@ -4,7 +4,10 @@ import { expirationOptions } from '@wisp/validation';
 
 import { setPrivateHeaders } from '@/server/http';
 
-export default function handler(request: NextApiRequest, response: NextApiResponse) {
+export default function handler(
+  request: NextApiRequest,
+  response: NextApiResponse,
+) {
   setPrivateHeaders(response);
   if (request.method !== 'GET') {
     response.setHeader('Allow', 'GET');

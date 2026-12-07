@@ -16,7 +16,11 @@ export const TooltipContent = forwardRef<
       ref={ref}
       sideOffset={sideOffset}
       className={cn(
-        'z-50 overflow-hidden rounded-md bg-foreground px-3 py-1.5 text-xs text-background shadow-md',
+        [
+          'z-50 overflow-hidden rounded-md',
+          'bg-foreground px-3 py-1.5 text-xs',
+          'text-background shadow-md',
+        ].join(' '),
         className,
       )}
       {...props}

@@ -15,7 +15,11 @@ export function ThemeMenu() {
 
   return (
     <div
-      className="flex items-center gap-1 rounded-full border border-border/80 bg-background/80 p-1.5 shadow-sm backdrop-blur-md"
+      className={[
+        'flex items-center gap-1 rounded-full border',
+        'border-border/80 bg-background/80 p-1.5 shadow-sm',
+        'backdrop-blur-md',
+      ].join(' ')}
       role="group"
       aria-label="Choose appearance"
     >
@@ -28,7 +32,8 @@ export function ThemeMenu() {
               variant={appearance === value ? 'default' : 'ghost'}
               className={`size-10 rounded-full ${
                 appearance === value
-                  ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90'
+                  ? 'bg-primary text-primary-foreground shadow-sm ' +
+                    'hover:bg-primary/90'
                   : 'text-muted-foreground hover:text-foreground'
               }`}
               aria-label={`Use ${label} appearance`}

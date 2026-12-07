@@ -33,6 +33,13 @@ export function PasswordProtection({
   error,
 }: Props) {
   const [showPassword, setShowPassword] = useState(false);
+  const passwordToggleClasses = [
+    'absolute right-1 top-1/2 flex size-8',
+    '-translate-y-1/2 items-center justify-center rounded',
+    'text-muted-foreground hover:text-foreground',
+    'focus-visible:outline-none focus-visible:ring-2',
+    'focus-visible:ring-ring',
+  ].join(' ');
   const { toast } = useToast();
 
   function changeEnabled(nextEnabled: boolean) {
@@ -77,7 +84,12 @@ export function PasswordProtection({
   }
 
   return (
-    <div className="space-y-3 rounded-lg border border-border/80 bg-muted/30 p-4">
+    <div
+      className={[
+        'space-y-3 rounded-lg border border-border/80',
+        'bg-muted/30 p-4',
+      ].join(' ')}
+    >
       <div className="flex items-start gap-3">
         <Checkbox
           id="password-protect"
@@ -90,15 +102,18 @@ export function PasswordProtection({
             Password protect this secret
           </Label>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Add a second factor and send the password through a separate channel.
+            Add a second factor and send the password through a separate
+            channel.
           </p>
         </div>
       </div>
 
       <div
-        className={`grid transition-[grid-template-rows,opacity,transform] duration-150 ease-out motion-reduce:transition-none ${
-          enabled ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-        }`}
+        className={[
+          'grid transition-[grid-template-rows,opacity,transform]',
+          'duration-150 ease-out motion-reduce:transition-none',
+          enabled ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+        ].join(' ')}
         aria-hidden={!enabled}
       >
         <div className="min-h-0 overflow-hidden">
@@ -108,16 +123,23 @@ export function PasswordProtection({
               <div className="flex gap-2">
                 <div className="relative min-w-0 flex-1">
                   <KeyRound
-                    className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    className={[
+                      'pointer-events-none absolute left-3 top-1/2 size-4',
+                      '-translate-y-1/2 text-muted-foreground',
+                    ].join(' ')}
                     aria-hidden="true"
                   />
                   <Input
                     id="secret-password"
                     value={password}
-                    onChange={(event) => onPasswordChange(event.currentTarget.value)}
+                    onChange={(event) =>
+                      onPasswordChange(event.currentTarget.value)
+                    }
                     type={showPassword ? 'text' : 'password'}
                     aria-invalid={Boolean(error)}
-                    aria-describedby="secret-password-help secret-password-error"
+                    aria-describedby={
+                      'secret-password-help secret-password-error'
+                    }
                     autoComplete="new-password"
                     maxLength={MAX_PASSWORD_BYTES}
                     className="pl-9 pr-10"
@@ -128,8 +150,10 @@ export function PasswordProtection({
                     <TooltipTrigger asChild>
                       <button
                         type="button"
-                        className="absolute right-1 top-1/2 flex size-8 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        className={passwordToggleClasses}
+                        aria-label={
+                          showPassword ? 'Hide password' : 'Show password'
+                        }
                         aria-controls="secret-password"
                         onClick={() => setShowPassword((current) => !current)}
                       >
@@ -161,11 +185,19 @@ export function PasswordProtection({
                   <TooltipContent>Regenerate password</TooltipContent>
                 </Tooltip>
               </div>
-              <p id="secret-password-help" className="text-xs text-muted-foreground">
-                Wisp never stores the password in plain text or returns it after creation.
+              <p
+                id="secret-password-help"
+                className="text-xs text-muted-foreground"
+              >
+                Wisp never stores the password in plain text or returns it after
+                creation.
               </p>
               {error && (
-                <p id="secret-password-error" className="text-sm text-destructive" role="alert">
+                <p
+                  id="secret-password-error"
+                  className="text-sm text-destructive"
+                  role="alert"
+                >
                   {error}
                 </p>
               )}

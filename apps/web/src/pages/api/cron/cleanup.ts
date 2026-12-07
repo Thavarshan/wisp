@@ -5,7 +5,10 @@ import { cleanupExpiredRecords } from '@/server/maintenance';
 import { getDatabase } from '@/server/db';
 import { setPrivateHeaders } from '@/server/http';
 
-export default async function handler(request: NextApiRequest, response: NextApiResponse) {
+export default async function handler(
+  request: NextApiRequest,
+  response: NextApiResponse,
+) {
   setPrivateHeaders(response);
   if (request.method !== 'GET') {
     response.setHeader('Allow', 'GET');
@@ -15,14 +18,19 @@ export default async function handler(request: NextApiRequest, response: NextApi
 
   const secret = process.env.CRON_SECRET;
   if (!secret) {
-    response.status(503).json({ error: 'Cron authorization is not configured.' });
+    response
+      .status(503)
+      .json({ error: 'Cron authorization is not configured.' });
     return;
   }
 
   const authorization = request.headers.authorization ?? '';
   const expected = Buffer.from(`Bearer ${secret}`);
   const supplied = Buffer.from(authorization);
-  if (expected.length !== supplied.length || !timingSafeEqual(expected, supplied)) {
+  if (
+    expected.length !== supplied.length ||
+    !timingSafeEqual(expected, supplied)
+  ) {
     response.status(401).json({ error: 'Unauthorized.' });
     return;
   }

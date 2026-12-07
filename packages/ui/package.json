@@ -7,7 +7,6 @@
     ".": "./src/index.ts",
     "./styles.css": "./src/styles/index.css",
     "./components/*": "./src/components/*",
-    "./hooks/*": "./src/hooks/*",
     "./lib/*": "./src/lib/*"
   },
   "scripts": {
@@ -26,8 +25,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.468.0",
-    "tailwind-merge": "^3.3.1",
-    "tslib": "^2.9.1"
+    "tailwind-merge": "^3.3.1"
   },
   "devDependencies": {
     "@types/react": "^19.2.7",

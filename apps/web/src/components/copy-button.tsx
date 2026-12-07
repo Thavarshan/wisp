@@ -1,6 +1,12 @@
 import { Copy } from 'lucide-react';
 
-import { Button, Tooltip, TooltipContent, TooltipTrigger, useToast } from '@wisp/ui';
+import {
+  Button,
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+  useToast,
+} from '@wisp/ui';
 
 type Props = {
   text: string;
@@ -14,7 +20,10 @@ export function CopyButton({ text, label, disabled = false }: Props) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
-      toast({ title: `${label} copied`, description: 'The value is ready to paste.' });
+      toast({
+        title: `${label} copied`,
+        description: 'The value is ready to paste.',
+      });
     } catch {
       toast({
         title: 'Copy failed',

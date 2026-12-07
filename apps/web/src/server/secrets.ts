@@ -14,7 +14,9 @@ import {
 } from './crypto';
 import { AppError } from './errors';
 
-type Database = Awaited<ReturnType<typeof import('./db').getDatabase>>;
+import type { getDatabase } from './db';
+
+type Database = ReturnType<typeof getDatabase>;
 
 const KEY_VERSION = 'v1';
 const secretIdPattern = /^[0-9a-f]{64}$/;
@@ -23,6 +25,16 @@ function findExpiration(value: string) {
   return expirationOptions.find((option) => option.value === value);
 }
 
+/**
+ * Encrypts and persists a secret, returning independent share and revoke links.
+ *
+ * @param db - The database connection used for persistence.
+ * @param input - The validated secret content and options.
+ * @param encryptionKey - The base64-encoded encryption key.
+ * @param baseUrl - The public origin used to construct the share URL.
+ * @returns Secret identifiers, links, expiration, and selected duration.
+ * @throws AppError when the expiration option is unsupported.
+ */
 export async function createSecret(
   db: Database,
   input: CreateSecretInput,
@@ -31,7 +43,11 @@ export async function createSecret(
 ) {
   const expiration = findExpiration(input.expiration);
   if (!expiration) {
-    throw new AppError(400, 'invalid_expiration', 'Choose a valid expiration option.');
+    throw new AppError(
+      400,
+      'invalid_expiration',
+      'Choose a valid expiration option.',
+    );
   }
 
   const accessToken = generateToken();
@@ -40,8 +56,15 @@ export async function createSecret(
   const revocationTokenHash = await hashToken(revocationToken);
   const now = Math.floor(Date.now() / 1000);
   const expiresAt = now + expiration.seconds;
-  const encrypted = await encryptContent(input.content, encryptionKey, secretId, KEY_VERSION);
-  const passwordHash = input.password ? await hashPassword(input.password) : null;
+  const encrypted = await encryptContent(
+    input.content,
+    encryptionKey,
+    secretId,
+    KEY_VERSION,
+  );
+  const passwordHash = input.password
+    ? await hashPassword(input.password)
+    : null;
 
   await db.insert(secrets).values({
     secretId,
@@ -57,15 +80,33 @@ export async function createSecret(
   return {
     secret_id: secretId,
     revocation_token: revocationToken,
-    share_url: `${baseUrl.replace(/\/$/, '')}/secrets/${secretId}#${accessToken}`,
+    share_url: [
+      baseUrl.replace(/\/$/, ''),
+      '/secrets/',
+      secretId,
+      '#',
+      accessToken,
+    ].join(''),
     expires_at: new Date(expiresAt * 1000).toISOString(),
     expiration: { value: expiration.value, label: expiration.label },
   };
 }
 
+/**
+ * Retrieves non-sensitive metadata for an unexpired secret.
+ *
+ * @param db - The database connection used for lookup.
+ * @param secretId - The public secret identifier.
+ * @returns Expiration and password-protection metadata.
+ * @throws AppError when the secret is invalid, missing, or expired.
+ */
 export async function getSecretMetadata(db: Database, secretId: string) {
   if (!secretIdPattern.test(secretId)) {
-    throw new AppError(404, 'secret_unavailable', 'This secret is no longer available.');
+    throw new AppError(
+      404,
+      'secret_unavailable',
+      'This secret is no longer available.',
+    );
   }
 
   const [secret] = await db
@@ -78,7 +119,11 @@ export async function getSecretMetadata(db: Database, secretId: string) {
     .limit(1);
 
   if (!secret) {
-    throw new AppError(404, 'secret_unavailable', 'This secret is no longer available.');
+    throw new AppError(
+      404,
+      'secret_unavailable',
+      'This secret is no longer available.',
+    );
   }
   if (secret.expiresAt <= Math.floor(Date.now() / 1000)) {
     throw new AppError(410, 'secret_expired', 'This secret has expired.');
@@ -91,6 +136,17 @@ export async function getSecretMetadata(db: Database, secretId: string) {
   };
 }
 
+/**
+ * Validates access, atomically consumes a secret, and decrypts its content.
+ *
+ * @param db - The database connection used for access and consumption.
+ * @param secretId - The public secret identifier.
+ * @param accessToken - The fragment token proving access to the secret.
+ * @param password - The optional password required for protected secrets.
+ * @param encryptionKeys - Encryption keys indexed by their stored version.
+ * @returns The plaintext from the successfully consumed secret.
+ * @throws AppError for unavailable, expired, or incorrectly protected secrets.
+ */
 export async function revealSecret(
   db: Database,
   secretId: string,
@@ -99,18 +155,34 @@ export async function revealSecret(
   encryptionKeys: Readonly<Record<string, string>>,
 ) {
   if (!secretIdPattern.test(secretId) || !accessToken) {
-    throw new AppError(404, 'secret_unavailable', 'This secret is no longer available.');
+    throw new AppError(
+      404,
+      'secret_unavailable',
+      'This secret is no longer available.',
+    );
   }
 
   const accessTokenHash = await hashToken(accessToken);
   if (!constantTimeEqual(secretId, accessTokenHash)) {
-    throw new AppError(404, 'secret_unavailable', 'This secret is no longer available.');
+    throw new AppError(
+      404,
+      'secret_unavailable',
+      'This secret is no longer available.',
+    );
   }
 
-  const [secret] = await db.select().from(secrets).where(eq(secrets.secretId, secretId)).limit(1);
+  const [secret] = await db
+    .select()
+    .from(secrets)
+    .where(eq(secrets.secretId, secretId))
+    .limit(1);
 
   if (!secret) {
-    throw new AppError(404, 'secret_unavailable', 'This secret is no longer available.');
+    throw new AppError(
+      404,
+      'secret_unavailable',
+      'This secret is no longer available.',
+    );
   }
   if (secret.expiresAt <= Math.floor(Date.now() / 1000)) {
     throw new AppError(410, 'secret_expired', 'This secret has expired.');
@@ -119,25 +191,39 @@ export async function revealSecret(
     secret.passwordHash &&
     (!password || !(await verifyPassword(password, secret.passwordHash)))
   ) {
-    throw new AppError(400, 'incorrect_password', 'The provided password is incorrect.', {
-      password: ['The provided password is incorrect.'],
-    });
+    throw new AppError(
+      400,
+      'incorrect_password',
+      'The provided password is incorrect.',
+      {
+        password: ['The provided password is incorrect.'],
+      },
+    );
   }
 
   const [consumed] = await db
     .delete(secrets)
     .where(
-      and(eq(secrets.secretId, secretId), gt(secrets.expiresAt, Math.floor(Date.now() / 1000))),
+      and(
+        eq(secrets.secretId, secretId),
+        gt(secrets.expiresAt, Math.floor(Date.now() / 1000)),
+      ),
     )
     .returning();
 
   if (!consumed) {
-    throw new AppError(404, 'secret_unavailable', 'This secret is no longer available.');
+    throw new AppError(
+      404,
+      'secret_unavailable',
+      'This secret is no longer available.',
+    );
   }
 
   const encryptionKey = encryptionKeys[consumed.keyVersion];
   if (!encryptionKey) {
-    throw new Error(`No encryption key is configured for version ${consumed.keyVersion}.`);
+    throw new Error(
+      `No encryption key is configured for version ${consumed.keyVersion}.`,
+    );
   }
 
   return decryptContent(
@@ -149,9 +235,25 @@ export async function revealSecret(
   );
 }
 
-export async function revokeSecret(db: Database, secretId: string, revocationToken: string) {
+/**
+ * Permanently deletes a secret after validating its revocation token.
+ *
+ * @param db - The database connection used for lookup and deletion.
+ * @param secretId - The public secret identifier.
+ * @param revocationToken - The secret creator's revocation token.
+ * @throws AppError when the secret or token is invalid.
+ */
+export async function revokeSecret(
+  db: Database,
+  secretId: string,
+  revocationToken: string,
+) {
   if (!secretIdPattern.test(secretId)) {
-    throw new AppError(404, 'secret_unavailable', 'This secret is no longer available.');
+    throw new AppError(
+      404,
+      'secret_unavailable',
+      'This secret is no longer available.',
+    );
   }
 
   const presentedHash = await hashToken(revocationToken);
@@ -161,16 +263,32 @@ export async function revokeSecret(db: Database, secretId: string, revocationTok
     .where(eq(secrets.secretId, secretId))
     .limit(1);
 
-  if (!secret || !constantTimeEqual(secret.revocationTokenHash, presentedHash)) {
-    throw new AppError(404, 'secret_unavailable', 'This secret is no longer available.');
+  if (
+    !secret ||
+    !constantTimeEqual(secret.revocationTokenHash, presentedHash)
+  ) {
+    throw new AppError(
+      404,
+      'secret_unavailable',
+      'This secret is no longer available.',
+    );
   }
 
   const [revoked] = await db
     .delete(secrets)
-    .where(and(eq(secrets.secretId, secretId), eq(secrets.revocationTokenHash, presentedHash)))
+    .where(
+      and(
+        eq(secrets.secretId, secretId),
+        eq(secrets.revocationTokenHash, presentedHash),
+      ),
+    )
     .returning({ secretId: secrets.secretId });
 
   if (!revoked) {
-    throw new AppError(404, 'secret_unavailable', 'This secret is no longer available.');
+    throw new AppError(
+      404,
+      'secret_unavailable',
+      'This secret is no longer available.',
+    );
   }
 }

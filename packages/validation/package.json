@@ -14,7 +14,6 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@wisp/contracts": "workspace:*",
     "@wisp/typescript-config": "workspace:*"
   }
 }

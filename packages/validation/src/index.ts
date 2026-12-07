@@ -23,7 +23,10 @@ export const expirationOptionSchema = z.enum(
 
 const passwordSchema = z
   .string()
-  .refine((value) => !value.includes('\0'), 'Password cannot contain null bytes.')
+  .refine(
+    (value) => !value.includes('\0'),
+    'Password cannot contain null bytes.',
+  )
   .refine(
     (value) => new TextEncoder().encode(value).length <= MAX_PASSWORD_BYTES,
     'Password must not exceed 72 UTF-8 bytes.',
@@ -34,7 +37,10 @@ const passwordSchema = z
 export const createSecretSchema = z.object({
   content: z
     .string()
-    .refine((value) => value.trim().length > 0, 'Add some content before creating a secret.')
+    .refine(
+      (value) => value.trim().length > 0,
+      'Add some content before creating a secret.',
+    )
     .refine(
       (value) => Array.from(value).length <= MAX_CONTENT_LENGTH,
       `Secret content may not exceed ${MAX_CONTENT_LENGTH} characters.`,

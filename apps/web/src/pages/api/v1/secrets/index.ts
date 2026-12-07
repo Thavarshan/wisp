@@ -13,7 +13,10 @@ export const config = {
   },
 };
 
-export default async function handler(request: NextApiRequest, response: NextApiResponse) {
+export default async function handler(
+  request: NextApiRequest,
+  response: NextApiResponse,
+) {
   setPrivateHeaders(response);
   if (request.method !== 'POST') {
     response.setHeader('Allow', 'POST');
@@ -23,10 +26,15 @@ export default async function handler(request: NextApiRequest, response: NextApi
 
   try {
     const input = createSecretSchema.parse(request.body);
-    const db = await getDatabase();
+    const db = getDatabase();
     await enforceRateLimit(db, 'create', getClientAddress(request), 10);
-    const env = await getRuntimeEnv();
-    const result = await createSecret(db, input, env.WISP_ENCRYPTION_KEY_V1, env.WISP_BASE_URL);
+    const env = getRuntimeEnv();
+    const result = await createSecret(
+      db,
+      input,
+      env.WISP_ENCRYPTION_KEY_V1,
+      env.WISP_BASE_URL,
+    );
     response.status(201).json(result);
   } catch (error) {
     sendError(response, error);

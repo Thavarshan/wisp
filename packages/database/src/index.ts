@@ -1,2 +1,1 @@
-export { rateLimitBuckets, secrets } from './schema';
-export type { SecretRecord } from './schema';
+export { rateLimitBuckets, secrets, type SecretRecord } from './schema';

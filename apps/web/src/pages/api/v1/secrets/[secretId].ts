@@ -13,7 +13,10 @@ export const config = {
   },
 };
 
-export default async function handler(request: NextApiRequest, response: NextApiResponse) {
+export default async function handler(
+  request: NextApiRequest,
+  response: NextApiResponse,
+) {
   setPrivateHeaders(response);
   const secretId = request.query.secretId;
   if (typeof secretId !== 'string') {
@@ -27,13 +30,15 @@ export default async function handler(request: NextApiRequest, response: NextApi
   }
 
   try {
-    const db = await getDatabase();
+    const db = getDatabase();
     if (request.method === 'GET') {
       response.status(200).json(await getSecretMetadata(db, secretId));
       return;
     }
     if (request.method === 'DELETE') {
-      const { revocation_token: token } = revokeSecretSchema.parse(request.body);
+      const { revocation_token: token } = revokeSecretSchema.parse(
+        request.body,
+      );
       await enforceRateLimit(db, 'revoke', getClientAddress(request), 10);
       await revokeSecret(db, secretId, token);
       response.status(204).end();

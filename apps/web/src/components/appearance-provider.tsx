@@ -24,7 +24,8 @@ function isAppearance(value: string | null): value is Appearance {
 function applyAppearance(appearance: Appearance) {
   const isDark =
     appearance === 'dark' ||
-    (appearance === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    (appearance === 'system' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   document.documentElement.classList.toggle('dark', isDark);
   document.documentElement.classList.toggle('light', !isDark);
@@ -47,20 +48,30 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     updateSystemAppearance();
     mediaQuery.addEventListener('change', updateSystemAppearance);
 
-    return () => mediaQuery.removeEventListener('change', updateSystemAppearance);
+    return () =>
+      mediaQuery.removeEventListener('change', updateSystemAppearance);
   }, [appearance]);
 
   const updateAppearance = useCallback((value: Appearance) => {
     setAppearance(value);
     localStorage.setItem('appearance', value);
     const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-    document.cookie = `appearance=${value}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+    document.cookie =
+      `appearance=${value}; Path=/; Max-Age=31536000;` +
+      ` SameSite=Lax${secure}`;
     applyAppearance(value);
   }, []);
 
-  const value = useMemo(() => ({ appearance, updateAppearance }), [appearance, updateAppearance]);
+  const value = useMemo(
+    () => ({ appearance, updateAppearance }),
+    [appearance, updateAppearance],
+  );
 
-  return <AppearanceContext.Provider value={value}>{children}</AppearanceContext.Provider>;
+  return (
+    <AppearanceContext.Provider value={value}>
+      {children}
+    </AppearanceContext.Provider>
+  );
 }
 
 export function useAppearance() {

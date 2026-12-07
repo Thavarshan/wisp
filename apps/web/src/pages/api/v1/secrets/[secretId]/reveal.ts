@@ -13,7 +13,10 @@ export const config = {
   },
 };
 
-export default async function handler(request: NextApiRequest, response: NextApiResponse) {
+export default async function handler(
+  request: NextApiRequest,
+  response: NextApiResponse,
+) {
   setPrivateHeaders(response);
   if (request.method !== 'POST') {
     response.setHeader('Allow', 'POST');
@@ -33,10 +36,17 @@ export default async function handler(request: NextApiRequest, response: NextApi
   }
 
   try {
-    const { access_token: accessToken, password } = revealSecretSchema.parse(request.body);
-    const db = await getDatabase();
-    await enforceRateLimit(db, `reveal:${secretId}`, getClientAddress(request), 20);
-    const env = await getRuntimeEnv();
+    const { access_token: accessToken, password } = revealSecretSchema.parse(
+      request.body,
+    );
+    const db = getDatabase();
+    await enforceRateLimit(
+      db,
+      `reveal:${secretId}`,
+      getClientAddress(request),
+      20,
+    );
+    const env = getRuntimeEnv();
     const content = await revealSecret(db, secretId, accessToken, password, {
       v1: env.WISP_ENCRYPTION_KEY_V1,
     });

@@ -5,8 +5,20 @@ import { rateLimitBuckets } from '@wisp/database/schema';
 import { hashToken } from './crypto';
 import { AppError } from './errors';
 
+import type { getDatabase } from './db';
+
+/**
+ * Enforces a fixed-window limit using a hashed client-and-scope key.
+ *
+ * @param db - The database connection storing rate-limit buckets.
+ * @param scope - The operation-specific rate-limit scope.
+ * @param clientAddress - The caller address used for bucketing.
+ * @param limit - The maximum requests allowed in the current window.
+ * @param windowSeconds - The duration of each fixed window in seconds.
+ * @throws AppError when the request exceeds the configured limit.
+ */
 export async function enforceRateLimit(
-  db: Awaited<ReturnType<typeof import('./db').getDatabase>>,
+  db: ReturnType<typeof getDatabase>,
   scope: string,
   clientAddress: string,
   limit: number,
@@ -30,6 +42,10 @@ export async function enforceRateLimit(
     .returning({ count: rateLimitBuckets.count });
 
   if (!bucket || bucket.count > limit) {
-    throw new AppError(429, 'rate_limited', 'Too many requests. Try again shortly.');
+    throw new AppError(
+      429,
+      'rate_limited',
+      'Too many requests. Try again shortly.',
+    );
   }
 }

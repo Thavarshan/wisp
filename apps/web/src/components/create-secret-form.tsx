@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, ArrowRight, LoaderCircle } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+import type { z } from 'zod';
 
 import {
   Alert,
@@ -13,7 +13,11 @@ import {
   CardFooter,
   CardHeader,
 } from '@wisp/ui';
-import { createSecretSchema, expirationOptions, MAX_CONTENT_LENGTH } from '@wisp/validation';
+import {
+  createSecretSchema,
+  MAX_CONTENT_LENGTH,
+  type expirationOptions,
+} from '@wisp/validation';
 
 import { ExpirationOptions } from '@/components/expiration-options';
 import { PasswordProtection } from '@/components/password-protection';
@@ -83,7 +87,9 @@ export function CreateSecretForm({ options, onCreated }: Props) {
         return;
       }
 
-      setApiError('We could not reach Wisp. Check your connection and try again.');
+      setApiError(
+        'We could not reach Wisp. Check your connection and try again.',
+      );
     }
   }
 
@@ -92,11 +98,17 @@ export function CreateSecretForm({ options, onCreated }: Props) {
       <CardHeader className="space-y-2 border-b border-border/60">
         <div>
           <h2 className="text-xl font-semibold">Create a secret</h2>
-          <CardDescription>It will be deleted after it is revealed or expires.</CardDescription>
+          <CardDescription>
+            It will be deleted after it is revealed or expires.
+          </CardDescription>
         </div>
       </CardHeader>
 
-      <form onSubmit={form.handleSubmit(submit)}>
+      <form
+        onSubmit={(event) => {
+          void form.handleSubmit(submit)(event);
+        }}
+      >
         <div className="space-y-6 p-6">
           <SecretContentInput
             value={content}
@@ -142,18 +154,27 @@ export function CreateSecretForm({ options, onCreated }: Props) {
           )}
         </div>
 
-        <CardFooter className="flex-col items-stretch gap-3 border-t border-border/60 pt-6">
+        <CardFooter
+          className={[
+            'flex-col items-stretch gap-3 border-t',
+            'border-border/60 pt-6',
+          ].join(' ')}
+        >
           <Button
             type="submit"
             size="lg"
             className="w-full"
             disabled={
-              form.formState.isSubmitting || Array.from(content).length > MAX_CONTENT_LENGTH
+              form.formState.isSubmitting ||
+              Array.from(content).length > MAX_CONTENT_LENGTH
             }
           >
             {form.formState.isSubmitting ? (
               <>
-                <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+                <LoaderCircle
+                  className="size-4 animate-spin"
+                  aria-hidden="true"
+                />
                 <span>Creating secure link…</span>
               </>
             ) : (
@@ -164,7 +185,8 @@ export function CreateSecretForm({ options, onCreated }: Props) {
             )}
           </Button>
           <p className="text-center text-xs text-muted-foreground">
-            By continuing, you confirm you have permission to share this information.
+            By continuing, you confirm you have permission to share this
+            information.
           </p>
         </CardFooter>
       </form>

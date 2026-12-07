@@ -24,6 +24,7 @@ reveals can therefore return the content at most once.
 
 The Node.js runtime uses `postgres` with a one-connection pool per warm
 function instance, intended for Neon pooled connection strings. Runtime
-configuration comes from standard environment variables. Vercel Cron periodically removes
-expired secrets and stale rate-limit buckets. Expiration is also checked on
-every secret operation, so cleanup timing does not affect reveal eligibility.
+configuration comes from standard environment variables. Vercel Cron
+periodically removes expired secrets and stale rate-limit buckets. Expiration
+is also checked on every secret operation, so cleanup timing does not affect
+reveal eligibility.

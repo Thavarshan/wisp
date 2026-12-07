@@ -9,6 +9,8 @@
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:unit": "vitest run --config vitest.config.ts",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
     "test:smoke": "playwright test --config=playwright.smoke.config.ts"
   },
@@ -34,7 +36,6 @@
     "@types/react-dom": "^19.2.3",
     "@wisp/typescript-config": "workspace:*",
     "autoprefixer": "^10.4.20",
-    "drizzle-kit": "^0.31.8",
     "postcss": "^8.5.6",
     "tailwindcss": "^3.4.18",
     "typescript": "^5.9.3",

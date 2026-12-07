@@ -1,5 +1,12 @@
 import { X } from 'lucide-react';
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 
 import {
   Toast,
@@ -21,6 +28,9 @@ type ToastFunction = (options: ToastOptions) => void;
 
 const ToastContext = createContext<ToastFunction | null>(null);
 
+/**
+ * Provides toast notifications to descendants through {@link useToast}.
+ */
 export function ToastContextProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
   const nextId = useRef(0);
@@ -48,7 +58,9 @@ export function ToastContextProvider({ children }: { children: ReactNode }) {
           >
             <div className="grid gap-1">
               <ToastTitle>{item.title}</ToastTitle>
-              {item.description && <ToastDescription>{item.description}</ToastDescription>}
+              {item.description && (
+                <ToastDescription>{item.description}</ToastDescription>
+              )}
             </div>
             <ToastClose aria-label="Dismiss notification">
               <X className="size-4" aria-hidden="true" />
@@ -61,6 +73,11 @@ export function ToastContextProvider({ children }: { children: ReactNode }) {
   );
 }
 
+/**
+ * Returns the toast function from the nearest {@link ToastContextProvider}.
+ *
+ * @throws Error when called outside a toast provider.
+ */
 export function useToast() {
   const toast = useContext(ToastContext);
   if (!toast) {

@@ -9,25 +9,58 @@
   "scripts": {
     "dev": "turbo dev --filter=@wisp/web",
     "build": "turbo build",
-    "lint": "turbo lint",
+    "lint": "eslint apps packages scripts",
+    "lint:fix": "eslint apps packages scripts --fix",
     "typecheck": "turbo typecheck",
-    "test": "turbo test",
-    "test:e2e": "pnpm db:migrate && pnpm build && pnpm --filter @wisp/web test:e2e",
+    "test": "pnpm test:unit && pnpm test:integration",
+    "test:unit": "pnpm --filter @wisp/web test:unit",
+    "test:integration": "node scripts/run-integration-tests.mjs",
+    "test:e2e": "node scripts/run-e2e.mjs",
     "test:smoke": "pnpm --filter @wisp/web test:smoke",
-    "format": "prettier --write \"apps/**/*.{ts,tsx,js,mjs,json,jsonc,css}\" \"packages/**/*.{ts,tsx,js,json,css}\" package.json components.json README.md pnpm-workspace.yaml turbo.json .github/workflows/*.yml docs/architecture.md docs/deployment.md docs/security.md docs/ci-cd.md",
-    "format:check": "prettier --check \"apps/**/*.{ts,tsx,js,mjs,json,jsonc,css}\" \"packages/**/*.{ts,tsx,js,json,css}\" package.json components.json README.md pnpm-workspace.yaml turbo.json .github/workflows/*.yml docs/architecture.md docs/deployment.md docs/security.md docs/ci-cd.md",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "hooks:install": "husky",
+    "docs:check": "node scripts/docs-check.mjs",
+    "comments:check": "node scripts/run-eslint-check.mjs comments",
+    "line-length:check": "node scripts/check-line-length.mjs",
+    "complexity:check": "node scripts/run-eslint-check.mjs complexity",
+    "duplication:check": "jscpd --config .jscpd.json apps/web/src packages",
+    "architecture:check": "depcruise apps/web/src packages",
+    "knip:check": "knip",
+    "check": "node scripts/check.mjs",
+    "check:full": "pnpm check && pnpm test:e2e",
+    "prepare": "husky",
     "db:generate": "pnpm --filter @wisp/database db:generate",
     "db:migrate": "pnpm --filter @wisp/database db:migrate"
   },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,jsonc,yml,yaml,css}": [
+      "prettier --write"
+    ],
+    "*.md": [
+      "prettier --write",
+      "markdownlint-cli2 --fix"
+    ],
+    "*": [
+      "node scripts/check-line-length.mjs"
+    ]
+  },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
     "@wisp/config": "workspace:*",
+    "dependency-cruiser": "^18.9.0",
     "eslint": "^10.0.1",
+    "husky": "^9.1.7",
+    "jscpd": "^5.4.3",
+    "knip": "^6.53.0",
+    "lint-staged": "^17.7.0",
+    "markdownlint-cli2": "^0.24.2",
     "prettier": "^3.6.2",
     "prettier-plugin-tailwindcss": "^0.6.14",
-    "tslib": "^2.9.1",
     "turbo": "^2.5.6",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript": "^5.9.3"
   }
 }

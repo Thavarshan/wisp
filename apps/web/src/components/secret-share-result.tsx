@@ -62,24 +62,50 @@ export function SecretShareResult({ secret, onCreateAnother }: Props) {
 
   return (
     <section className="mx-auto w-full max-w-2xl">
-      <Card className="border-border/80 bg-card/95 shadow-xl shadow-primary/5 backdrop-blur">
+      <Card
+        className={[
+          'border-border/80 bg-card/95 shadow-xl',
+          'shadow-primary/5 backdrop-blur',
+        ].join(' ')}
+      >
         <CardHeader className="space-y-4 border-b border-border/60">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div
+            className={[
+              'flex flex-col gap-4 sm:flex-row sm:items-start',
+              'sm:justify-between',
+            ].join(' ')}
+          >
             <div className="min-w-0 space-y-2">
-              <div className="inline-flex size-10 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+              <div
+                className={[
+                  'inline-flex size-10 items-center justify-center',
+                  'rounded-xl bg-emerald-500/10 text-emerald-600',
+                  'dark:text-emerald-400',
+                ].join(' ')}
+              >
                 <Check className="size-5" aria-hidden="true" />
               </div>
-              <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl" aria-live="polite">
+              <h1
+                className="text-2xl font-semibold tracking-tight sm:text-3xl"
+                aria-live="polite"
+              >
                 Your secure link is ready
               </h1>
               <p className="max-w-xl text-sm leading-6 text-muted-foreground">
-                Send the link to the intended recipient. It will work once and then the secret is
-                permanently deleted.
+                Send the link to the intended recipient. It will work once and
+                then the secret is permanently deleted.
               </p>
             </div>
-            <div className="flex shrink-0 flex-wrap justify-start gap-2 sm:justify-end">
+            <div
+              className={[
+                'flex shrink-0 flex-wrap justify-start gap-2',
+                'sm:justify-end',
+              ].join(' ')}
+            >
               <Badge variant="secondary">{secret.expiration.label}</Badge>
-              {secret.password && <Badge variant="outline">Password protected</Badge>}
+              {secret.password && (
+                <Badge variant="outline">Password protected</Badge>
+              )}
             </div>
           </div>
         </CardHeader>
@@ -110,7 +136,12 @@ export function SecretShareResult({ secret, onCreateAnother }: Props) {
             </p>
           </div>
 
-          <div className="space-y-2 rounded-lg border border-border/70 bg-background/60 p-4">
+          <div
+            className={[
+              'space-y-2 rounded-lg border border-border/70',
+              'bg-background/60 p-4',
+            ].join(' ')}
+          >
             <label htmlFor="created-secret-id" className="text-sm font-medium">
               Secret identifier
             </label>
@@ -122,21 +153,34 @@ export function SecretShareResult({ secret, onCreateAnother }: Props) {
                 className="min-w-0 font-mono text-xs"
                 onFocus={(event) => event.currentTarget.select()}
               />
-              <CopyButton text={secret.secretId} label="Copy secret identifier" />
+              <CopyButton
+                text={secret.secretId}
+                label="Copy secret identifier"
+              />
             </div>
             <p className="text-xs text-muted-foreground">
-              Use this with the private revocation token below to revoke the secret.
+              Use this with the private revocation token below to revoke the
+              secret.
             </p>
           </div>
 
           {secret.password && (
-            <div className="space-y-2 rounded-lg border border-primary/20 bg-primary/5 p-4">
+            <div
+              className={[
+                'space-y-2 rounded-lg border border-primary/20',
+                'bg-primary/5 p-4',
+              ].join(' ')}
+            >
               <div className="flex items-center gap-2 text-sm font-medium">
-                <ShieldAlert className="size-4 text-primary" aria-hidden="true" />
+                <ShieldAlert
+                  className="size-4 text-primary"
+                  aria-hidden="true"
+                />
                 Separate password
               </div>
               <p className="text-xs leading-5 text-muted-foreground">
-                Send this password through a different channel. It is not included in the link.
+                Send this password through a different channel. It is not
+                included in the link.
               </p>
               <div className="flex gap-2">
                 <Input
@@ -146,22 +190,33 @@ export function SecretShareResult({ secret, onCreateAnother }: Props) {
                   aria-label="Secret password"
                   className="min-w-0 font-mono"
                 />
-                <CopyButton text={secret.password} label="Copy secret password" />
+                <CopyButton
+                  text={secret.password}
+                  label="Copy secret password"
+                />
               </div>
             </div>
           )}
 
           <div
-            className="space-y-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4"
+            className={[
+              'space-y-2 rounded-lg border border-amber-500/30',
+              'bg-amber-500/5 p-4',
+            ].join(' ')}
             role="note"
           >
-            <div className="flex items-center gap-2 text-sm font-medium text-amber-700 dark:text-amber-300">
+            <div
+              className={[
+                'flex items-center gap-2 text-sm font-medium',
+                'text-amber-700 dark:text-amber-300',
+              ].join(' ')}
+            >
               <ShieldAlert className="size-4" aria-hidden="true" />
               Private revocation token
             </div>
             <p className="text-xs leading-5 text-muted-foreground">
-              Keep this token private. Anyone with it can delete the secret before it is viewed. It
-              is shown only once.
+              Keep this token private. Anyone with it can delete the secret
+              before it is viewed. It is shown only once.
             </p>
             <div className="flex gap-2">
               <Input
@@ -171,7 +226,10 @@ export function SecretShareResult({ secret, onCreateAnother }: Props) {
                 aria-label="Revocation token"
                 className="min-w-0 font-mono text-xs"
               />
-              <CopyButton text={secret.revocationToken} label="Copy private revocation token" />
+              <CopyButton
+                text={secret.revocationToken}
+                label="Copy private revocation token"
+              />
             </div>
           </div>
 
@@ -179,7 +237,7 @@ export function SecretShareResult({ secret, onCreateAnother }: Props) {
             <Alert variant="destructive">
               <AlertTriangle className="size-4" aria-hidden="true" />
               <AlertDescription>
-                <strong className="font-semibold">Revocation failed.</strong> {error}
+                <strong>Revocation failed.</strong> {error}
               </AlertDescription>
             </Alert>
           )}
@@ -188,14 +246,19 @@ export function SecretShareResult({ secret, onCreateAnother }: Props) {
             <Alert aria-live="polite">
               <Check className="size-4" aria-hidden="true" />
               <AlertDescription>
-                <strong className="font-semibold">Secret revoked.</strong> The link can no longer be
-                opened.
+                <strong className="font-semibold">Secret revoked.</strong> The
+                link can no longer be opened.
               </AlertDescription>
             </Alert>
           )}
         </CardContent>
 
-        <CardFooter className="flex-col gap-3 border-t border-border/60 pt-6 sm:flex-row sm:justify-between">
+        <CardFooter
+          className={[
+            'flex-col gap-3 border-t border-border/60 pt-6',
+            'sm:flex-row sm:justify-between',
+          ].join(' ')}
+        >
           <AlertDialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <AlertDialogTrigger asChild>
               <Button
@@ -213,24 +276,39 @@ export function SecretShareResult({ secret, onCreateAnother }: Props) {
             </AlertDialogTrigger>
             <AlertDialogContent>
               <div className="flex items-start gap-3">
-                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+                <div
+                  className={[
+                    'flex size-10 shrink-0 items-center justify-center',
+                    'rounded-full bg-destructive/10 text-destructive',
+                  ].join(' ')}
+                >
                   <AlertTriangle className="size-5" aria-hidden="true" />
                 </div>
                 <div className="space-y-2">
                   <AlertDialogTitle>Revoke this secret?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    The share link will stop working immediately. This cannot be undone.
+                    The share link will stop working immediately. This cannot be
+                    undone.
                   </AlertDialogDescription>
                 </div>
               </div>
-              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <div
+                className={[
+                  'flex flex-col-reverse gap-2 sm:flex-row',
+                  'sm:justify-end',
+                ].join(' ')}
+              >
                 <AlertDialogCancel asChild>
                   <Button type="button" variant="outline">
                     Cancel
                   </Button>
                 </AlertDialogCancel>
                 <AlertDialogAction asChild>
-                  <Button type="button" variant="destructive" onClick={() => void confirmRevoke()}>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={() => void confirmRevoke()}
+                  >
                     Revoke secret
                   </Button>
                 </AlertDialogAction>

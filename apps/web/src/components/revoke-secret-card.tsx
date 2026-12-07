@@ -20,7 +20,9 @@ import { SecretApiError, revokeSecret } from '@/services/secret-api';
 export function RevokeSecretCard() {
   const [secretId, setSecretId] = useState('');
   const [revocationToken, setRevocationToken] = useState('');
-  const [status, setStatus] = useState<'idle' | 'submitting' | 'revoked'>('idle');
+  const [status, setStatus] = useState<'idle' | 'submitting' | 'revoked'>(
+    'idle',
+  );
   const [error, setError] = useState('');
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -44,19 +46,34 @@ export function RevokeSecretCard() {
   }
 
   return (
-    <Card className="border-border/80 bg-card/90 shadow-md shadow-primary/5 transition-[border-color,box-shadow] duration-200 focus-within:border-amber-500/40 hover:border-amber-500/30 hover:shadow-lg motion-reduce:transition-none">
+    <Card
+      className={[
+        'border-border/80 bg-card/90 shadow-md',
+        'shadow-primary/5',
+        'transition-[border-color,box-shadow] duration-200',
+        'focus-within:border-amber-500/40',
+        'hover:border-amber-500/30 hover:shadow-lg',
+        'motion-reduce:transition-none',
+      ].join(' ')}
+    >
       <CardHeader className="space-y-2 border-b border-border/60">
         <div>
           <h2 className="text-xl font-semibold">Revoke a secret</h2>
-          <CardDescription>Stop a private link before it is opened.</CardDescription>
+          <CardDescription>
+            Stop a private link before it is opened.
+          </CardDescription>
         </div>
       </CardHeader>
 
-      <form onSubmit={submit}>
+      <form
+        onSubmit={(event) => {
+          void submit(event);
+        }}
+      >
         <CardContent className="space-y-4 pt-6">
           <p className="text-sm leading-6 text-muted-foreground">
-            Enter the secret identifier and private revocation token shown when you created the
-            link. Revocation cannot be undone.
+            Enter the secret identifier and private revocation token shown when
+            you created the link. Revocation cannot be undone.
           </p>
 
           <div className="space-y-2">
@@ -105,7 +122,9 @@ export function RevokeSecretCard() {
             <Alert>
               <Check className="size-4" aria-hidden="true" />
               <AlertTitle>Secret revoked</AlertTitle>
-              <AlertDescription>The link can no longer be opened.</AlertDescription>
+              <AlertDescription>
+                The link can no longer be opened.
+              </AlertDescription>
             </Alert>
           )}
         </CardContent>
@@ -114,7 +133,11 @@ export function RevokeSecretCard() {
           <Button
             type="submit"
             variant="outline"
-            className="w-full border-amber-500/40 text-amber-800 hover:bg-amber-500/10 hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-200"
+            className={[
+              'w-full border-amber-500/40 text-amber-800',
+              'hover:bg-amber-500/10 hover:text-amber-900',
+              'dark:text-amber-300 dark:hover:text-amber-200',
+            ].join(' ')}
             disabled={status === 'submitting' || !secretId || !revocationToken}
           >
             <Trash2 className="size-4" aria-hidden="true" />

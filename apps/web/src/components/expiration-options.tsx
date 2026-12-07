@@ -20,15 +20,21 @@ export function ExpirationOptions({ value, onChange, error }: Props) {
           <PopoverTrigger asChild>
             <button
               type="button"
-              className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className={[
+                'inline-flex size-7 items-center justify-center',
+                'rounded-full text-muted-foreground transition-colors',
+                'hover:bg-accent hover:text-foreground',
+                'focus-visible:outline-none focus-visible:ring-2',
+                'focus-visible:ring-ring',
+              ].join(' ')}
               aria-label="Learn about expiration"
             >
               <Info className="size-4" aria-hidden="true" />
             </button>
           </PopoverTrigger>
           <PopoverContent className="leading-5">
-            The secret is permanently deleted after its first successful reveal or when this time
-            expires.
+            The secret is permanently deleted after its first successful reveal
+            or when this time expires.
           </PopoverContent>
         </Popover>
       </legend>
@@ -40,11 +46,17 @@ export function ExpirationOptions({ value, onChange, error }: Props) {
         {expirationOptions.map((option) => (
           <label
             key={option.value}
-            className={`relative cursor-pointer rounded-lg border p-3 transition-colors focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 ${
+            className={[
+              'relative cursor-pointer rounded-lg border p-3 transition-colors',
+              'focus-within:ring-2 focus-within:ring-ring',
+              'focus-within:ring-offset-2',
               value === option.value
                 ? 'border-primary bg-primary/10 text-foreground'
-                : 'border-border bg-background/60 text-muted-foreground hover:border-primary/50 hover:text-foreground'
-            }`}
+                : 'border-border bg-background/60 text-muted-foreground',
+              value === option.value
+                ? ''
+                : 'hover:border-primary/50 hover:text-foreground',
+            ].join(' ')}
           >
             <input
               className="sr-only"
@@ -55,7 +67,12 @@ export function ExpirationOptions({ value, onChange, error }: Props) {
               aria-checked={value === option.value}
               onChange={() => onChange(option.value)}
             />
-            <span className="flex items-center justify-between gap-2 text-sm font-medium">
+            <span
+              className={[
+                'flex items-center justify-between gap-2 text-sm',
+                'font-medium',
+              ].join(' ')}
+            >
               {option.label}
               {value === option.value && (
                 <Check className="size-4 text-primary" aria-hidden="true" />

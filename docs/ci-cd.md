@@ -6,16 +6,18 @@ from the monorepo root so pnpm can resolve workspace packages.
 
 ## Pipeline
 
-`.github/workflows/ci.yml` runs for pull requests targeting `main` and pushes
-to `main`. The `quality` job runs `pnpm format:check`, `pnpm lint`,
-`pnpm typecheck`, and `pnpm test`. In parallel, `build-and-e2e` starts an
-isolated PostgreSQL service and runs `pnpm test:e2e`; that root command
-migrates the test database, runs the production `pnpm build`, and executes the
-existing Playwright lifecycle suite against `next start`.
+`.github/workflows/ci.yml` is the repository's only Actions workflow. It runs
+for pull requests targeting `main` and pushes to `main`. Its `quality` job
+runs formatting, lint, type, documentation, comment, line-length, complexity,
+duplication, architecture, and Knip checks. The `tests` job runs unit and
+PostgreSQL-backed integration tests. Separate `build` and `e2e` jobs build
+production output and exercise the browser lifecycle suite against `next
+start`. The e2e job provisions its own isolated PostgreSQL service.
 
-The final job is named `ci-gate`. It depends on both required jobs and runs
-even when either fails or is skipped; it succeeds only when both report
-`success`. Configure the required branch-protection status check as
+The final `ci-gate` job depends on all four required jobs and runs even when a
+dependency fails or is skipped; it succeeds only when every result is
+`success`. It adds a job-status summary to the workflow run. Configure the
+required branch-protection status check as
 **`ci-gate`** in the **CI** workflow (GitHub may display it as `CI / ci-gate`).
 Do not require the individual jobs instead of this aggregate gate.
 
@@ -38,8 +40,9 @@ database credentials without coupling schema changes to build execution. The
 CLI's deployment URL is recorded for diagnostics. Smoke tests use the public
 canonical production origin, `https://wisp.thavarshan.com`, because
 Vercel-protected deployment-specific URLs require authentication. Each
-successful CI-gated push to `main` deploys; rerunning a workflow creates
-another deployment. The prebuilt flow is
+successful CI-gated push deploys the verified commit. A same-commit workflow
+rerun detects a previous successful deploy and reruns smoke tests without
+creating a duplicate deployment. The prebuilt flow is
 appropriate because Wisp uses its explicit runtime variables rather than
 Vercel system variables during its build. The app build uses `next build
 --webpack`: the default Turbopack output includes an inline bootstrap script
@@ -78,8 +81,8 @@ environment secrets in it:
 | `VERCEL_PROJECT_ID` | Vercel project ID for `apps/web`               |
 | `DATABASE_URL`      | Production database URL for Drizzle migrations |
 
-The deploy job has only `contents: read`; production access is limited to the
-environment secrets and the Vercel token.
+The deploy job has only `actions: read` and `contents: read`; production
+access is limited to the environment secrets and the Vercel token.
 
 Protect `main` with a ruleset or branch-protection rule:
 
@@ -111,8 +114,8 @@ authority.
 
 ## Failure investigation
 
-1. If `ci-gate` fails, inspect the failed `quality` or `build-and-e2e` job;
-   the deploy workflow will not proceed.
+1. If `ci-gate` fails, inspect the failed `quality`, `tests`, `build`, or
+   `e2e` job; deployment will not proceed.
 2. If the Vercel build or deployment fails, inspect that workflow step and
    the Vercel project build logs. A deployment is not reported as successful
    until smoke tests pass.

@@ -1,5 +1,4 @@
-export { Button } from './components/ui/button';
-export type { ButtonProps } from './components/ui/button';
+export { Button, type ButtonProps } from './components/ui/button';
 export { Alert, AlertDescription, AlertTitle } from './components/ui/alert';
 export {
   AlertDialog,
@@ -30,7 +29,12 @@ export {
 } from './components/ui/dialog';
 export { Input } from './components/ui/input';
 export { Label } from './components/ui/label';
-export { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from './components/ui/popover';
+export {
+  Popover,
+  PopoverAnchor,
+  PopoverContent,
+  PopoverTrigger,
+} from './components/ui/popover';
 export {
   Toast,
   ToastAction,
@@ -42,4 +46,9 @@ export {
 } from './components/ui/toast';
 export { ToastContextProvider, useToast } from './components/ui/toast-provider';
 export { Textarea } from './components/ui/textarea';
-export { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './components/ui/tooltip';
+export {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from './components/ui/tooltip';

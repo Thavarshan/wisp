@@ -1,6 +1,12 @@
 import { Info } from 'lucide-react';
 
-import { Label, Popover, PopoverContent, PopoverTrigger, Textarea } from '@wisp/ui';
+import {
+  Label,
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+  Textarea,
+} from '@wisp/ui';
 import { MAX_CONTENT_LENGTH } from '@wisp/validation';
 
 type Props = {
@@ -22,7 +28,8 @@ export function SecretContentInput({
   id = 'secret-content',
   label = 'Secret content',
   helperText = 'Deleted after one successful reveal or when it expires.',
-  infoText = 'Only share information you are authorized to send. Wisp never logs the secret content.',
+  infoText = 'Only share information you are authorized to ' +
+    'send. Wisp never logs the secret content.',
   readOnly = false,
   required = true,
 }: Props) {
@@ -38,7 +45,13 @@ export function SecretContentInput({
               <PopoverTrigger asChild>
                 <button
                   type="button"
-                  className="inline-flex size-7 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className={[
+                    'inline-flex size-7 items-center justify-center',
+                    'rounded-full text-muted-foreground transition-colors',
+                    'hover:bg-accent hover:text-foreground',
+                    'focus-visible:outline-none focus-visible:ring-2',
+                    'focus-visible:ring-ring',
+                  ].join(' ')}
                   aria-label="More about secret content"
                 >
                   <Info className="size-4" aria-hidden="true" />
@@ -48,7 +61,10 @@ export function SecretContentInput({
             </Popover>
           )}
         </div>
-        <span className="text-xs tabular-nums text-muted-foreground" aria-live="polite">
+        <span
+          className="text-xs tabular-nums text-muted-foreground"
+          aria-live="polite"
+        >
           {length.toLocaleString()} / {MAX_CONTENT_LENGTH.toLocaleString()}
         </span>
       </div>
@@ -72,7 +88,11 @@ export function SecretContentInput({
           {helperText}
         </p>
         {error && (
-          <p id={`${id}-error`} className="text-sm text-destructive" role="alert">
+          <p
+            id={`${id}-error`}
+            className="text-sm text-destructive"
+            role="alert"
+          >
             {error}
           </p>
         )}

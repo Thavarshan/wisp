@@ -14,6 +14,7 @@ export default defineConfig({
     reuseExistingServer: !process.env.CI,
     env: {
       CRON_SECRET: 'playwright-test-cron-secret',
+      DATABASE_URL: process.env.WISP_TEST_DATABASE_URL ?? '',
       PORT: String(port),
       WISP_BASE_URL: `http://127.0.0.1:${port}`,
     },

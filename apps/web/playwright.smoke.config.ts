@@ -1,10 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const baseURL = process.env.PLAYWRIGHT_BASE_URL;
-
-if (!baseURL) {
-  throw new Error('PLAYWRIGHT_BASE_URL must point to the deployed production URL.');
-}
+const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? 'http://127.0.0.1:3100';
 
 export default defineConfig({
   testDir: './tests/smoke',
@@ -12,7 +8,10 @@ export default defineConfig({
   forbidOnly: true,
   retries: 0,
   workers: 1,
-  reporter: [['list'], ['html', { outputFolder: 'playwright-report/smoke', open: 'never' }]],
+  reporter: [
+    ['list'],
+    ['html', { outputFolder: 'playwright-report/smoke', open: 'never' }],
+  ],
   outputDir: 'test-results/smoke',
   use: {
     baseURL,

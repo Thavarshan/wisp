@@ -14,7 +14,18 @@ export const AlertDialogAction = forwardRef<
   <AlertDialogPrimitive.Action
     ref={ref}
     className={cn(
-      'inline-flex h-10 items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground ring-offset-background transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50',
+      [
+        'inline-flex h-10 items-center justify-center',
+        'rounded-md bg-primary px-4 py-2 text-sm',
+        'font-medium text-primary-foreground',
+        'ring-offset-background transition-colors',
+        'hover:bg-primary/90',
+        'focus-visible:outline-none',
+        'focus-visible:ring-2 focus-visible:ring-ring',
+        'focus-visible:ring-offset-2',
+        'disabled:pointer-events-none',
+        'disabled:opacity-50',
+      ].join(' '),
       className,
     )}
     {...props}
@@ -29,7 +40,11 @@ export const AlertDialogOverlay = forwardRef<
   <AlertDialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'data-[state=open]:animate-in data-[state=closed]:animate-out fixed inset-0 z-50 bg-black/50',
+      [
+        'data-[state=open]:animate-in',
+        'data-[state=closed]:animate-out fixed',
+        'inset-0 z-50 bg-black/50',
+      ].join(' '),
       className,
     )}
     {...props}
@@ -46,7 +61,13 @@ export const AlertDialogContent = forwardRef<
     <AlertDialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 gap-6 rounded-xl border bg-card p-6 text-card-foreground shadow-2xl outline-none',
+        [
+          'fixed left-1/2 top-1/2 z-50 grid',
+          'w-[calc(100%-2rem)] max-w-md',
+          '-translate-x-1/2 -translate-y-1/2 gap-6',
+          'rounded-xl border bg-card p-6',
+          'text-card-foreground shadow-2xl outline-none',
+        ].join(' '),
         className,
       )}
       {...props}
@@ -77,4 +98,5 @@ export const AlertDialogDescription = forwardRef<
     {...props}
   />
 ));
-AlertDialogDescription.displayName = AlertDialogPrimitive.Description.displayName;
+AlertDialogDescription.displayName =
+  AlertDialogPrimitive.Description.displayName;
