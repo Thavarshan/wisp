@@ -2,7 +2,17 @@ import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 
 for (const args of [
-  ['exec', 'markdownlint-cli2', 'README.md', 'docs/**/*.md'],
+  [
+    'exec',
+    'markdownlint-cli2',
+    'README.md',
+    'CHANGELOG.md',
+    'CONTRIBUTING.md',
+    'SECURITY.md',
+    'SUPPORT.md',
+    'docs/**/*.md',
+    '.github/**/*.md',
+  ],
 ]) {
   const result = spawnSync('pnpm', args, { stdio: 'inherit' });
   if (result.error) throw result.error;
