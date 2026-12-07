@@ -163,7 +163,8 @@ feature ideas, and security reports.
 
 See [CHANGELOG.md](CHANGELOG.md) for notable changes and
 [docs/release-process.md](docs/release-process.md) for the release checklist.
-The existing `1.0.0` tag predates the current Next.js implementation.
+Release `2.0.0` is the current Next.js implementation; the `1.0.0` tag is
+historical.
 
 ## License
 

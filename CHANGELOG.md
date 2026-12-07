@@ -6,6 +6,8 @@ All notable changes to Wisp are documented here. The format is based on
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-07
+
 ### Added
 
 - GitHub Actions quality, test, build, and browser jobs with a `ci-gate`.
@@ -37,5 +39,6 @@ Initial public release of the Laravel/PHP implementation. The current Next.js
 application is tracked under `Unreleased`; the historical release notes remain
 available on GitHub.
 
-[Unreleased]: https://github.com/Thavarshan/wisp/compare/1.0.0...HEAD
+[Unreleased]: https://github.com/Thavarshan/wisp/compare/2.0.0...HEAD
+[2.0.0]: https://github.com/Thavarshan/wisp/compare/1.0.0...2.0.0
 [1.0.0]: https://github.com/Thavarshan/wisp/releases/tag/1.0.0

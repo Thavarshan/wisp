@@ -12,9 +12,9 @@ Use `MAJOR.MINOR.PATCH` for tags, matching the existing `1.0.0` tag.
 - `MINOR` for backward-compatible features.
 - `PATCH` for backward-compatible fixes and documentation corrections.
 
-The existing `1.0.0` tag predates the current Next.js implementation. Do not
-rewrite or move it. Future tags should point to the exact commit that passed
-the release checks.
+The `2.0.0` release is the first release of the current Next.js
+implementation. The `1.0.0` tag is historical; do not rewrite or move it.
+Future tags should point to the exact commit that passed the release checks.
 
 ## Prepare a release
 
