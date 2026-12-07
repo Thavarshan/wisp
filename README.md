@@ -81,7 +81,9 @@ provide its pooled `DATABASE_URL`. Set `WISP_BASE_URL`,
 `WISP_ENCRYPTION_KEY_V1`, and `CRON_SECRET` for Production and Preview
 environments. The gated GitHub Actions deployment applies production
 migrations before the Vercel build. `apps/web/vercel.json` schedules cleanup
-once daily at 00:00 UTC to support Vercel Hobby.
+once daily at 00:00 UTC to support Vercel Hobby and disables automatic Git
+deployments, leaving the Vercel CLI deployment in GitHub Actions as the only
+production deploy path.
 
 See [docs/deployment.md](docs/deployment.md) for environment setup and
 see [docs/ci-cd.md](docs/ci-cd.md) for the required CI gate and controlled

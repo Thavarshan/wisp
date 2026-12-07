@@ -106,11 +106,22 @@ database URL used by the application so the gated deployment job can apply
 migrations before building. Keep it synchronized with the Vercel runtime
 variable.
 
-Disable Vercel Git integration's automatic production deployments from
-`main`. Otherwise Vercel may deploy a commit before GitHub CI finishes,
-bypassing the gate and creating duplicate production deployments. The
-workflow uses Vercel CLI directly; GitHub Actions is the production deploy
-authority.
+`apps/web/vercel.json` sets `git.deploymentEnabled` to `false`, which turns
+off automatic deployments for every branch, including `main`, feature
+branches, and pull requests. The GitHub repository stays connected, and
+environment variables, domains, and project settings are untouched. This
+setting only affects Git-triggered builds; it does not affect the `vercel
+build` and `vercel deploy --prebuilt` commands the workflow runs with a token.
+Keep the setting in place so Vercel cannot deploy a commit before GitHub CI
+finishes, bypassing the gate and creating duplicate production deployments.
+GitHub Actions is the sole production deploy authority.
+
+To verify the control after this configuration reaches `main`, push a commit
+without a workflow deployment and confirm that no new Vercel deployment
+appears. The latest production deployment should remain the one created by
+the `deploy-production` job with source `cli`, not a new Git-sourced
+deployment. Removing `git.deploymentEnabled` re-enables automatic Git
+deployments.
 
 ## Failure investigation
 

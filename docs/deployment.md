@@ -21,7 +21,9 @@ API Route.
    applies Drizzle migrations using the linked Vercel production environment,
    then builds and deploys the Next.js application. The Vercel configuration
    schedules cleanup once daily at 00:00 UTC, which is compatible with Vercel
-   Hobby.
+   Hobby. It also sets `git.deploymentEnabled` to `false` so Git pushes never
+   create automatic deployments; the GitHub Actions Vercel CLI deployment is
+   the only production path.
 
 Do not use the example local encryption key in a deployed environment. Keep
 Production and Preview database URLs separate to prevent preview deployments
@@ -51,5 +53,6 @@ configured by `DATABASE_URL`; CI provisions a disposable PostgreSQL service.
 
 The GitHub Actions pipeline runs the required checks before it deploys a
 production build to Vercel. Configure the GitHub secrets and production
-environment described in [CI/CD](ci-cd.md). Disable Vercel's automatic
-production deployment from Git so an unverified commit cannot deploy early.
+environment described in [CI/CD](ci-cd.md). `apps/web/vercel.json` disables
+automatic Git deployments for all branches, so an unverified commit cannot
+deploy early and the pipeline remains the only production deploy authority.
