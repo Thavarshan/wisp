@@ -124,9 +124,10 @@ Deployment only starts for a `main` push after the gate succeeds.
 ## Deployment
 
 Wisp is deployed on Vercel with a Neon PostgreSQL database. The Vercel project
-root is `apps/web`. Production deployments are made by the Vercel CLI from
-GitHub Actions, not by Git integration. `apps/web/vercel.json` disables Vercel
-Git deployments so an unverified commit cannot bypass `ci-gate`.
+root is `apps/web`. Production deployments are triggered by a Vercel Deploy
+Hook from GitHub Actions, not by Git integration. `apps/web/vercel.json`
+disables Vercel Git deployments so an unverified commit cannot bypass
+`ci-gate`.
 
 See [docs/deployment.md](docs/deployment.md) for environment setup and
 [docs/ci-cd.md](docs/ci-cd.md) for the pipeline and required GitHub settings.

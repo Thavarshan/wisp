@@ -1,8 +1,8 @@
 # CI/CD
 
-Wisp uses GitHub Actions for verification and Vercel CLI for controlled
-production deployments. The Vercel project root is `apps/web`; CLI builds run
-from the monorepo root so pnpm can resolve workspace packages.
+Wisp uses GitHub Actions for verification and a Vercel Deploy Hook for
+controlled production deployments. The Vercel project root is `apps/web` and
+Vercel builds the deployed commit from the monorepo workspace.
 
 ## Pipeline
 
@@ -29,28 +29,26 @@ The `deploy-production` job in the same workflow depends directly on
 `ci-gate`. It explicitly checks that the event is a `push` to this
 repository's `main`, that the gate succeeded, and that the checked-out SHA
 matches the workflow commit. It also checks that `main` has not advanced
-before the Vercel build and again before deployment. A serialized
-`wisp-production` concurrency group prevents overlapping production
-deployments and replaces obsolete queued deployments. CI runs for `main`
-pushes are not canceled while deployment may be in progress; obsolete
+before triggering the deploy hook. A serialized `wisp-production`
+concurrency group prevents overlapping production deployments. CI runs for
+`main` pushes are not canceled while deployment may be in progress; obsolete
 pull-request runs can be canceled.
 
-The deploy uses pinned Vercel CLI `68.6.0`: `vercel pull` downloads production
-settings, the GitHub production `DATABASE_URL` secret applies Drizzle
-migrations, `vercel build --prod` creates `.vercel/output` from the exact
-verified commit, and `vercel deploy --prebuilt --prod` deploys that output.
-Migrations run separately from the Vercel build so they receive production
-database credentials without coupling schema changes to build execution. The
-CLI's deployment URL is recorded for diagnostics. Smoke tests use the public
-canonical production origin, `https://wisp.thavarshan.com`, because
-Vercel-protected deployment-specific URLs require authentication. Each
-successful CI-gated push deploys the verified commit. A same-commit workflow
-rerun detects a previous successful deploy and reruns smoke tests without
-creating a duplicate deployment. The prebuilt flow is
-appropriate because Wisp uses its explicit runtime variables rather than
-Vercel system variables during its build. The app build uses `next build
---webpack`: the default Turbopack output includes an inline bootstrap script
-that is blocked by Wisp's nonce-only production CSP.
+The deploy applies Drizzle migrations with the GitHub production
+`DATABASE_URL` secret, then sends a `POST` to the Vercel Deploy Hook stored in
+`VERCEL_DEPLOY_HOOK_URL`. The hook builds the latest `main` commit on Vercel
+and promotes it to production. The workflow waits for the public
+`/api/v1/version` endpoint to report the verified commit before running smoke
+tests, so a stale deployment cannot pass verification. The hook is tied to
+the `main` branch in Vercel, and `apps/web/vercel.json` disables automatic Git
+deployments so only this workflow can deploy. Each successful CI-gated push
+triggers one hook deployment. A same-commit workflow rerun reuses the previous
+successful deployment and reruns smoke tests without triggering another hook
+request.
+
+The app build uses `next build --webpack`: the default Turbopack output
+includes an inline bootstrap script that is blocked by Wisp's nonce-only
+production CSP.
 
 ## Production smoke tests
 
@@ -78,15 +76,14 @@ or blind redeploy.
 Create a GitHub Actions environment named **`production`** and put these
 environment secrets in it:
 
-| Secret              | Purpose                                        |
-| ------------------- | ---------------------------------------------- |
-| `VERCEL_TOKEN`      | Vercel CLI authentication token                |
-| `VERCEL_ORG_ID`     | Vercel organization/team ID                    |
-| `VERCEL_PROJECT_ID` | Vercel project ID for `apps/web`               |
-| `DATABASE_URL`      | Production database URL for Drizzle migrations |
+| Secret                   | Purpose                                        |
+| ------------------------ | ---------------------------------------------- |
+| `VERCEL_DEPLOY_HOOK_URL` | Vercel Deploy Hook URL for the `main` branch   |
+| `DATABASE_URL`           | Production database URL for Drizzle migrations |
 
 The deploy job has only `actions: read` and `contents: read`; production
-access is limited to the environment secrets and the Vercel token.
+access is limited to the environment secrets. Treat the deploy hook URL as a
+credential and rotate it if it leaks.
 
 Protect `main` with a ruleset or branch-protection rule:
 
@@ -106,37 +103,38 @@ GitHub Settings before relying on this pipeline as a merge/deployment gate.
 
 Configure the Vercel project with the `apps/web` root directory, pnpm, and
 the production runtime variables documented in [deployment.md](deployment.md).
-The CLI uses the environment secrets above and the root `pnpm-lock.yaml`. Set
+Create a Deploy Hook for the `main` branch in the project's Git settings and
+store its URL as the `VERCEL_DEPLOY_HOOK_URL` GitHub environment secret. Set
 the `DATABASE_URL` GitHub Actions environment secret to the same production
 database URL used by the application so the gated deployment job can apply
-migrations before building. Keep it synchronized with the Vercel runtime
-variable.
+migrations before triggering the hook. Keep it synchronized with the Vercel
+runtime variable. Keep Vercel system environment variables enabled so
+`/api/v1/version` can report `VERCEL_GIT_COMMIT_SHA` to the workflow.
 
 `apps/web/vercel.json` sets `git.deploymentEnabled` to `false`, which turns
 off automatic deployments for every branch, including `main`, feature
 branches, and pull requests. The GitHub repository stays connected, and
 environment variables, domains, and project settings are untouched. This
-setting only affects Git-triggered builds; it does not affect the `vercel
-build` and `vercel deploy --prebuilt` commands the workflow runs with a token.
-Keep the setting in place so Vercel cannot deploy a commit before GitHub CI
-finishes, bypassing the gate and creating duplicate production deployments.
-GitHub Actions is the sole production deploy authority.
+setting only affects Git-triggered builds; Deploy Hook requests still build
+the selected branch. Keep the setting in place so a push cannot deploy a
+commit before GitHub CI finishes, bypassing the gate and creating duplicate
+production deployments. GitHub Actions is the sole production deploy
+authority.
 
 To verify the control after this configuration reaches `main`, push a commit
 without a workflow deployment and confirm that no new Vercel deployment
-appears. The latest production deployment should remain the one created by
-the `deploy-production` job with source `cli`, not a new Git-sourced
-deployment. Removing `git.deploymentEnabled` re-enables automatic Git
-deployments.
+appears. The latest production deployment should be the one triggered by the
+`deploy-production` job's Deploy Hook request. Removing
+`git.deploymentEnabled` re-enables automatic Git deployments.
 
 ## Failure investigation
 
 1. If `ci-gate` fails, inspect the failed `quality`, `tests`, `build`, or
    `e2e` job; deployment will not proceed.
-2. If the Vercel build or deployment fails, inspect that workflow step and
-   the Vercel project build logs. A deployment is not reported as successful
-   until smoke tests pass.
-3. If smoke tests fail, open the workflow summary for the deployment URL and
+2. If the Deploy Hook request or the wait for `/api/v1/version` fails, inspect
+   that workflow step and the Vercel project build logs. The hook may have
+   created a deployment that failed to build.
+3. If smoke tests fail, open the workflow summary for the production URL and
    download `production-smoke-diagnostics` for the HTML report and traces.
    The production deployment may already be live.
 
