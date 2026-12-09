@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
+    "@vercel/analytics": "^2.0.1",
     "@wisp/contracts": "workspace:*",
     "@wisp/database": "workspace:*",
     "@wisp/ui": "workspace:*",
