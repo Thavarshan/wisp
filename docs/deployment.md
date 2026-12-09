@@ -18,12 +18,14 @@ API Route.
 5. Set `CRON_SECRET` to a high-entropy secret. Vercel sends it as a Bearer
    token when invoking `/api/cron/cleanup`.
 6. Deploy through GitHub Actions. After the CI gate passes, the workflow
-   applies Drizzle migrations using the linked Vercel production environment,
-   then builds and deploys the Next.js application. The Vercel configuration
-   schedules cleanup once daily at 00:00 UTC, which is compatible with Vercel
-   Hobby. It also sets `git.deploymentEnabled` to `false` so Git pushes never
-   create automatic deployments; the GitHub Actions Vercel CLI deployment is
-   the only production path.
+   applies Drizzle migrations using the production `DATABASE_URL` secret, then
+   triggers a Vercel Deploy Hook for the `main` branch. Vercel builds and
+   promotes the commit; the workflow waits for `/api/v1/version` before smoke
+   testing. The Vercel configuration schedules cleanup once daily at 00:00
+   UTC, which is compatible with Vercel Hobby. It also sets
+   `git.deploymentEnabled` to `false` so Git pushes never create automatic
+   deployments; the deploy hook triggered by GitHub Actions is the only
+   production path.
 
 Do not use the example local encryption key in a deployed environment. Keep
 Production and Preview database URLs separate to prevent preview deployments
@@ -52,8 +54,9 @@ configured by `DATABASE_URL`; CI provisions a disposable PostgreSQL service.
 
 ## CI and deployment behavior
 
-The GitHub Actions pipeline runs the required checks before it deploys a
-production build to Vercel. Configure the GitHub secrets and production
-environment described in [CI/CD](ci-cd.md). `apps/web/vercel.json` disables
-automatic Git deployments for all branches, so an unverified commit cannot
-deploy early and the pipeline remains the only production deploy authority.
+The GitHub Actions pipeline runs the required checks before it triggers a
+production deployment through a Vercel Deploy Hook. Configure the GitHub
+secrets and production environment described in [CI/CD](ci-cd.md).
+`apps/web/vercel.json` disables automatic Git deployments for all branches, so
+an unverified commit cannot deploy early and the pipeline remains the only
+production deploy authority.
